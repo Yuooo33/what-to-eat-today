@@ -35,13 +35,24 @@
 
 ---
 
-## 上线三步
+## 当前状态
+
+| 环节 | 状态 | 位置 |
+| --- | --- | --- |
+| Supabase 项目 | ✅ 已建好，建表脚本已执行 | 项目名 `chishenme`，ref `qovjicqlrhwytdrvxqtt`，区域 Asia-Pacific |
+| 数据库接口 | ✅ 已配置进 `index.html` 的 `SUPABASE_CONFIG` | 读写已用真实请求验证通过 |
+| GitHub 仓库 | ✅ 已推送 | `github.com/Yuooo33/what-to-eat-today` |
+| Vercel 部署 | ⏳ 待部署 | 直接导入上面的仓库，无需构建配置 |
+
+## 上线三步（备查）
 
 ### ① Supabase（数据库）
 
-1. 打开 <https://supabase.com> → `New project`，区域选 `Southeast Asia (Singapore)` 延迟最低。
+> 本次已完成：项目 `chishenme`（ref `qovjicqlrhwytdrvxqtt`）已建，`supabase/schema.sql` 已执行，URL 与 anon key 已写入 `index.html`。以下是换项目时的做法。
+
+1. 打开 <https://supabase.com> → `New project`，区域选 `Asia-Pacific` 延迟最低。
 2. 左侧 `SQL Editor` → `New query` → 把 `supabase/schema.sql` 全文粘进去 → `Run`。
-3. 左侧 `Project Settings` → `API`，复制两个值：`Project URL`、`anon public` key。
+3. 左侧 `Project Settings` → `API Keys` → `View legacy API keys`，复制 `Project URL` 与 `anon` key。
 4. 打开 `index.html`，找到最上面这段，填进去：
 
 ```js
@@ -55,14 +66,14 @@ const SUPABASE_CONFIG = {
 
 ### ② GitHub（代码）
 
+> 本次已完成：代码在 <https://github.com/Yuooo33/what-to-eat-today>，`origin` 已配置，`git push` 即可同步。
+
 ```bash
 cd 本目录
-git remote add origin https://github.com/<你的用户名>/meal-answer-book.git
+git remote add origin https://github.com/<你的用户名>/what-to-eat-today.git
 git branch -M main
 git push -u origin main
 ```
-
-（仓库已初始化并提交过，直接加 remote 推送即可。用命令行建仓库：`gh repo create meal-answer-book --public --source=. --push`。）
 
 ### ③ Vercel（上线）
 
