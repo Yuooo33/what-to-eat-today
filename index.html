@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07080b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23090a0d'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle'%3E%F0%9F%8D%9A%3C/text%3E%3C/svg%3E">
+<title>今天吃什么 · 答案之书</title>
+<meta name="description" content="不知道吃什么的时候，打开答案之书：自主烹饪、一键跟随、尝尝特色、我少吃点，四种模式随机推荐。">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@300;400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+/* ========== 基础 ========== */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --ink:#07080b;
+  --ink-2:#0d0f14;
+  --paper:#f6f1e6;
+  --gold:#c8a768;
+  --gold-2:#e8d5a8;
+  --muted:#8b877f;
+  --line:rgba(200,167,104,.20);
+  --accent:#e0a35c;
+  --accent-soft:rgba(224,163,92,.14);
+  --serif:"Noto Serif SC","Songti SC",serif;
+  --sans:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+html,body{height:100%}
+body{
+  margin:0;background:var(--ink);color:var(--paper);font-family:var(--sans);
+  font-weight:300;line-height:1.75;letter-spacing:.01em;
+  background-image:
+    radial-gradient(1100px 620px at 50% -12%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 62%),
+    radial-gradient(760px 520px at 88% 106%, rgba(200,167,104,.10), transparent 60%),
+    radial-gradient(700px 480px at 6% 96%, rgba(90,120,150,.10), transparent 60%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.22;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.42'/></svg>");
+  mix-blend-mode:overlay;
+}
+::selection{background:rgba(200,167,104,.3)}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+a{color:var(--gold-2)}
+
+/* ========== 顶部：模式切换（左上角） ========== */
+.topbar{
+  position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:14px;
+  padding:16px max(18px,env(safe-area-inset-left)) 12px;backdrop-filter:blur(12px);
+  background:linear-gradient(to bottom,rgba(7,8,11,.86),rgba(7,8,11,.35) 70%,transparent);
+}
+.mode-btn{
+  display:inline-flex;align-items:center;gap:9px;padding:9px 15px 9px 12px;
+  border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.05);
+  font-size:13.5px;letter-spacing:.06em;color:var(--paper);transition:.22s;
+}
+.mode-btn:hover{background:rgba(255,255,255,.09);border-color:rgba(200,167,104,.42)}
+.mode-btn .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.mode-btn .chev{font-size:9px;opacity:.55;transform:translateY(1px)}
+.mode-btn[aria-expanded="true"] .chev{transform:rotate(180deg) translateY(-1px)}
+.brand{margin-left:auto;text-align:right;line-height:1.3}
+.brand b{display:block;font-family:var(--serif);font-weight:600;font-size:15px;letter-spacing:.34em}
+.brand span{font-size:10.5px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase}
+
+.mode-panel{
+  position:absolute;z-index:70;top:62px;left:max(18px,env(safe-area-inset-left));width:min(340px,calc(100vw - 36px));
+  border:1px solid rgba(200,167,104,.24);border-radius:18px;overflow:hidden;
+  background:rgba(12,14,18,.94);backdrop-filter:blur(22px) saturate(1.2);
+  box-shadow:0 30px 70px -20px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.03) inset;
+  opacity:0;transform:translateY(-8px) scale(.98);pointer-events:none;transition:.24s cubic-bezier(.2,.8,.3,1);
+}
+.mode-panel.open{opacity:1;transform:none;pointer-events:auto}
+.mode-item{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;width:100%;text-align:left;transition:.18s;border-bottom:1px solid rgba(255,255,255,.05)}
+.mode-item:last-child{border-bottom:0}
+.mode-item:hover{background:rgba(255,255,255,.05)}
+.mode-item .ic{font-size:19px;line-height:1.45;filter:saturate(.9)}
+.mode-item .nm{display:block;font-size:14px;font-weight:500;letter-spacing:.05em}
+.mode-item .ds{display:block;font-size:11.5px;color:var(--muted);line-height:1.55;margin-top:2px}
+.mode-item.on{background:linear-gradient(90deg,var(--accent-soft),transparent)}
+.mode-item.on .nm{color:var(--gold-2)}
+.mode-item.on .nm::after{content:"· 当前";font-size:10px;letter-spacing:.1em;color:var(--muted);margin-left:8px;font-weight:300}
+
+/* ========== 舞台 ========== */
+.stage{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:6px 20px 40px;min-height:calc(100vh - 70px);display:flex;flex-direction:column;align-items:center}
+.eyebrow{font-size:11px;letter-spacing:.4em;color:var(--muted);text-transform:uppercase;margin:14px 0 6px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,5.4vw,46px);letter-spacing:.14em;margin:0 0 8px;text-align:center;line-height:1.25}
+h1 em{font-style:normal;color:var(--gold-2)}
+.sub{font-size:13px;color:var(--muted);text-align:center;max-width:430px;margin:0 auto 22px;line-height:1.8}
+
+/* 城市选择 */
+.citybar{display:none;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 auto 18px;max-width:660px}
+body[data-mode="local"] .citybar{display:flex}
+.city{font-size:12.5px;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.12);color:#cfcbc2;background:rgba(255,255,255,.03);transition:.18s;letter-spacing:.05em}
+.city:hover{border-color:rgba(200,167,104,.45);color:#fff}
+.city.on{background:var(--accent);border-color:var(--accent);color:#10110f;font-weight:500}
+
+/* 书本 */
+.book{
+  position:relative;width:min(520px,100%);border-radius:24px;padding:34px 26px 30px;
+  background:linear-gradient(168deg,rgba(255,255,255,.075),rgba(255,255,255,.022) 46%,rgba(255,255,255,.05));
+  border:1px solid rgba(200,167,104,.26);
+  box-shadow:0 40px 90px -40px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.04) inset,0 1px 0 rgba(255,255,255,.10) inset;
+  backdrop-filter:blur(16px);text-align:center;overflow:hidden;
+  transition:transform .5s cubic-bezier(.2,.8,.25,1),opacity .3s;
+}
+.book::before,.book::after{content:"";position:absolute;width:14px;height:14px;border:1px solid rgba(200,167,104,.55)}
+.book::before{top:12px;left:12px;border-right:0;border-bottom:0}
+.book::after{bottom:12px;right:12px;border-left:0;border-top:0}
+.book::marker{content:""}
+.book.flip-out{transform:perspective(1000px) rotateY(-12deg) scale(.955);opacity:.15}
+.book.flip-in{animation:reveal .55s cubic-bezier(.2,.9,.25,1) both}
+@keyframes reveal{from{transform:perspective(1000px) rotateY(10deg) scale(.97);opacity:0}to{transform:none;opacity:1}}
+
+/* 封面：光球 */
+.cover{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 2px}
+.orb{
+  position:relative;width:180px;height:180px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--accent) 30%,transparent),rgba(255,255,255,.02) 62%,transparent 72%);
+  border:1px solid rgba(255,255,255,.14);margin:6px 0 20px;
+  box-shadow:0 0 70px -10px color-mix(in srgb,var(--accent) 40%,transparent),0 0 0 1px rgba(255,255,255,.05) inset;
+  transition:.4s;
+}
+.orb:hover{transform:scale(1.045);box-shadow:0 0 110px -6px color-mix(in srgb,var(--accent) 55%,transparent)}
+.orb:active{transform:scale(.98)}
+.orb .ring{position:absolute;inset:-16px;border-radius:50%;border:1px dashed rgba(200,167,104,.35);animation:spin 26s linear infinite}
+.orb .ring2{position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 62%,color-mix(in srgb,var(--accent) 70%,transparent) 78%,transparent 92%);-webkit-mask:radial-gradient(circle,transparent 66%,#000 68%);mask:radial-gradient(circle,transparent 66%,#000 68%);animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orb .txt{font-family:var(--serif);font-size:20px;letter-spacing:.35em;text-indent:.35em;color:var(--gold-2);text-shadow:0 0 24px rgba(232,213,168,.35)}
+.orb .sub2{position:absolute;bottom:34px;font-size:9.5px;letter-spacing:.42em;color:rgba(246,241,230,.42);text-indent:.42em}
+.cover .hint{font-size:12.5px;color:var(--muted);letter-spacing:.12em}
+.cover .rule{width:44px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:14px auto 12px}
+.cover .quote{font-family:var(--serif);font-size:13px;color:rgba(246,241,230,.55);letter-spacing:.08em}
+
+/* 结果 */
+.result{display:flex;flex-direction:column;align-items:center;padding:2px 0 0;animation:fade .45s both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.result .emo{font-size:44px;line-height:1;margin:2px 0 14px;filter:drop-shadow(0 8px 22px rgba(0,0,0,.6))}
+.result .nm{font-family:var(--serif);font-weight:700;font-size:clamp(28px,6vw,40px);letter-spacing:.1em;line-height:1.3;margin:0 0 10px}
+.result .tg{font-size:13px;color:rgba(246,241,230,.62);max-width:340px;line-height:1.85;margin-bottom:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:22px}
+.chip{font-size:11.5px;padding:4px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.14);color:#d8d3c7;background:rgba(255,255,255,.04);letter-spacing:.04em}
+.chip.hot{border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--gold-2);background:var(--accent-soft)}
+
+/* 按钮 */
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:11px 22px;border-radius:999px;font-size:13.5px;letter-spacing:.1em;transition:.22s;border:1px solid transparent}
+.btn-main{background:var(--accent);color:#12130f;font-weight:500;box-shadow:0 12px 30px -12px color-mix(in srgb,var(--accent) 80%,transparent)}
+.btn-main:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn-ghost{border-color:rgba(255,255,255,.18);color:#e7e2d6;background:rgba(255,255,255,.03)}
+.btn-ghost:hover{border-color:rgba(200,167,104,.55);background:rgba(255,255,255,.07)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* 已翻过 */
+.seen{margin-top:26px;text-align:center;max-width:560px}
+.seen .lbl{font-size:11px;letter-spacing:.24em;color:var(--muted);margin-bottom:9px}
+.seen-list{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.seen-list .s{font-size:11px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.045);color:#9c9789;text-decoration:line-through;text-decoration-color:rgba(200,167,104,.6);letter-spacing:.04em}
+.reset{font-size:11.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;margin-top:12px}
+.reset:hover{color:var(--gold-2)}
+
+/* ========== 详情弹层 ========== */
+.mask{position:fixed;inset:0;z-index:80;background:rgba(4,5,7,.72);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:.28s}
+.mask.on{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;z-index:81;pointer-events:none;visibility:hidden;left:50%;bottom:0;transform:translate(-50%,102%);
+  width:min(720px,100%);max-height:88vh;overflow-y:auto;overscroll-behavior:contain;
+  background:linear-gradient(180deg,#111318,#0a0b0e 60%);border:1px solid rgba(200,167,104,.22);
+  border-bottom:0;border-radius:22px 22px 0 0;padding:0 0 34px;
+  transition:transform .42s cubic-bezier(.2,.85,.25,1);
+  box-shadow:0 -30px 80px -20px rgba(0,0,0,.9);
+}
+.sheet.on{transform:translate(-50%,0);pointer-events:auto;visibility:visible}
+@media(min-width:760px){
+  .sheet{bottom:auto;top:50%;transform:translate(-50%,-42%) scale(.97);border-radius:22px;border-bottom:1px solid rgba(200,167,104,.22);opacity:0;max-height:84vh}
+  .sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto;visibility:visible}
+}
+.sheet-head{
+  position:sticky;top:0;z-index:3;backdrop-filter:blur(6px);display:flex;align-items:flex-start;gap:12px;
+  padding:20px 22px 16px;background:#12141a;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.sheet-head .emo{font-size:30px;line-height:1.2}
+.sheet-head h2{font-family:var(--serif);font-size:22px;font-weight:600;margin:0;letter-spacing:.08em;line-height:1.45}
+.sheet-head .meta{font-size:11.5px;color:var(--muted);letter-spacing:.08em;margin-top:3px}
+.x{margin-left:auto;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:grid;place-items:center;font-size:15px;color:#cfcbc2;flex:0 0 auto}
+.x:hover{background:rgba(255,255,255,.1)}
+.sheet-body{padding:20px 22px 0}
+.sec{margin-bottom:26px}
+.sec h3{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:500;letter-spacing:.22em;color:var(--gold);margin:0 0 13px;text-transform:uppercase}
+.sec h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(200,167,104,.35),transparent)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px}
+.kv .c{border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:11px 12px;background:rgba(255,255,255,.025)}
+.kv .c b{display:block;font-family:var(--serif);font-size:17px;font-weight:600;color:var(--paper);letter-spacing:.02em}
+.kv .c span{font-size:10.5px;color:var(--muted);letter-spacing:.12em}
+.ings{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+@media(max-width:520px){.ings{grid-template-columns:1fr}}
+.ing{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:8px 11px;border-radius:9px;background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.05)}
+.ing span:first-child{color:#e6e1d5}
+.ing span:last-child{color:var(--muted);font-size:12.5px;text-align:right;flex:0 0 auto}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 16px 34px;font-size:13.5px;color:#ded9cd;line-height:1.85}
+ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:1px;font-family:var(--serif);font-size:11px;color:var(--gold);letter-spacing:.06em;border:1px solid rgba(200,167,104,.3);border-radius:7px;width:23px;height:23px;display:grid;place-items:center}
+ul.notes{margin:0;padding:0;list-style:none}
+ul.notes li{position:relative;padding-left:16px;font-size:13px;color:#c9c4b8;line-height:1.9;margin-bottom:6px}
+ul.notes li::before{content:"";position:absolute;left:2px;top:11px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.txt{font-size:13.5px;color:#cfcabd;line-height:1.9}
+.tagrow{display:flex;flex-wrap:wrap;gap:7px}
+.note-box{font-size:12px;color:var(--muted);border-left:2px solid rgba(200,167,104,.4);padding:2px 0 2px 12px;line-height:1.8}
+
+/* 评论 */
+.rev-form{display:grid;gap:10px;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px;background:rgba(255,255,255,.02)}
+.rev-form .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text],textarea{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;color:var(--paper);font-family:inherit;font-size:13px;padding:10px 12px;outline:none;transition:.2s;line-height:1.7}
+input[type=text]:focus,textarea:focus{border-color:rgba(200,167,104,.55);background:rgba(255,255,255,.06)}
+textarea{resize:vertical;min-height:70px}
+.stars{display:flex;gap:4px}
+.stars button{font-size:19px;color:#4a4a4a;transition:.15s;line-height:1;padding:2px}
+.stars button.on{color:var(--gold-2);text-shadow:0 0 14px rgba(232,213,168,.5)}
+.upload{display:inline-flex;align-items:center;gap:7px;font-size:12px;padding:8px 13px;border:1px dashed rgba(255,255,255,.2);border-radius:10px;color:#bdb8ac;cursor:pointer;transition:.2s}
+.upload:hover{border-color:rgba(200,167,104,.6);color:var(--gold-2)}
+.upload input{display:none}
+.preview{max-width:100%;border-radius:10px;margin-top:8px;display:none;border:1px solid rgba(255,255,255,.1)}
+.rev-list{display:grid;gap:11px;margin-top:14px}
+.rev{border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.022)}
+.rev .top{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted)}
+.rev .who{color:var(--gold-2);letter-spacing:.06em;font-size:12px}
+.rev .st{margin-left:auto;color:var(--gold);letter-spacing:2px;font-size:11px}
+.rev p{margin:6px 0 0;font-size:13px;color:#dcd7cb;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+.rev img{max-width:100%;border-radius:9px;margin-top:9px;display:block;border:1px solid rgba(255,255,255,.08)}
+.empty{font-size:12.5px;color:#6f6b63;padding:12px 0;text-align:center}
+.cloud-tip{font-size:10.5px;color:#6a665e;letter-spacing:.03em;margin-top:2px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);z-index:120;background:rgba(20,22,27,.95);border:1px solid rgba(200,167,104,.3);color:var(--paper);font-size:12.5px;padding:10px 18px;border-radius:999px;opacity:0;transition:.3s;pointer-events:none;letter-spacing:.05em;box-shadow:0 18px 40px -16px #000}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:760px){.stage{justify-content:center;padding-bottom:56px}}
+.foot{text-align:center;font-size:10.5px;color:#5d5a53;letter-spacing:.14em;padding:26px 0 34px}
+@media(max-width:520px){
+  .kv{grid-template-columns:1fr 1fr}
+  .kv .c b{font-size:15.5px;letter-spacing:0}
+  .book{padding:26px 18px 24px;border-radius:20px}
+  .orb{width:150px;height:150px}.orb .txt{font-size:17px}
+  .orb .sub2{bottom:28px}
+  .sheet-head{padding:16px 16px 13px}.sheet-body{padding:16px 16px 0}
+  h1{letter-spacing:.1em}
+}
+</style>
+</head>
+<body data-mode="cook">
+
+<!-- ========== 顶栏：模式切换 ========== -->
+<header class="topbar">
+  <button class="mode-btn" id="modeBtn" aria-expanded="false">
+    <span class="dot"></span><span id="modeLabel">自主烹饪</span><span class="chev">▼</span>
+  </button>
+  <div class="brand"><b>今天吃什么</b><span>Answer Book</span></div>
+</header>
+<div class="mode-panel" id="modePanel">
+  <button class="mode-item" data-mode="cook">
+    <span class="ic">🍳</span><span><span class="nm">自主烹饪</span><span class="ds">想自己做，但不知道做什么。给食材、步骤、热量和注意事项。</span></span>
+  </button>
+  <button class="mode-item" data-mode="campus">
+    <span class="ic">🎒</span><span><span class="nm">一键跟随</span><span class="ds">在学校、公司附近照抄就行：食堂、外卖、小吃街，也有「下馆子」。</span></span>
+  </button>
+  <button class="mode-item" data-mode="local">
+    <span class="ic">🏮</span><span><span class="nm">尝尝特色</span><span class="ds">人在外地或想找馆子。选城市，推荐当地值得吃的店。</span></span>
+  </button>
+  <button class="mode-item" data-mode="light">
+    <span class="ic">🥗</span><span><span class="nm">我少吃点</span><span class="ds">减脂增肌专用，热量、蛋白质、碳水都写清楚。</span></span>
+  </button>
+</div>
+
+<!-- ========== 舞台 ========== -->
+<main class="stage">
+  <div class="eyebrow" id="eyebrow">自主烹饪 · Answer Book</div>
+  <h1 id="pageTitle">今天，<em>吃点什么</em></h1>
+  <p class="sub" id="pageSub">心里默念一句「今天吃什么」，然后翻开答案之书。不满意就换一个，翻过的不会再出现。</p>
+
+  <div class="citybar" id="citybar"></div>
+
+  <section class="book" id="book">
+    <!-- 封面 -->
+    <div class="cover" id="cover">
+      <button class="orb" id="orb" aria-label="翻开答案之书">
+        <span class="ring"></span><span class="ring2"></span>
+        <span class="txt">点 我</span>
+        <span class="sub2">TAP</span>
+      </button>
+      <div class="hint" id="coverHint">轻触光球，答案自现</div>
+      <div class="rule"></div>
+      <div class="quote" id="coverQuote">「食者，人之大欲也。」</div>
+    </div>
+    <!-- 结果 -->
+    <div class="result" id="result" style="display:none"></div>
+  </section>
+
+  <div class="actions" id="resultActions" style="display:none;margin-top:22px">
+    <button class="btn btn-main" id="detailBtn">查看详情</button>
+    <button class="btn btn-ghost" id="againBtn">换一个 ↻</button>
+  </div>
+
+  <div class="seen" id="seenBox" style="display:none">
+    <div class="lbl">已 翻 过</div>
+    <div class="seen-list" id="seenList"></div>
+    <button class="reset" id="resetBtn">清空记录，重新开始</button>
+  </div>
+
+  <div class="foot">随机推荐 · 数据示例 · 本地可跑 / Vercel 可部署</div>
+</main>
+
+<!-- ========== 详情 ========== -->
+<div class="mask" id="mask"></div>
+<section class="sheet" id="sheet" aria-modal="true" role="dialog">
+  <div class="sheet-head">
+    <span class="emo" id="sEmo">🍳</span>
+    <div style="min-width:0">
+      <h2 id="sName">—</h2>
+      <div class="meta" id="sMeta">—</div>
+    </div>
+    <button class="x" id="sClose" aria-label="关闭">✕</button>
+  </div>
+  <div class="sheet-body" id="sBody"></div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   ① 接入 Supabase：把两项配置填进来就自动启用云端评论/点评
+   Supabase 控制台 → Project Settings → API
+   ========================================================= */
+const SUPABASE_CONFIG = {
+  url: "",      // 例：https://xxxxxxxx.supabase.co
+  anonKey: ""   // 例：eyJhbGciOi...
+};
+
+/* =========================================================
+   ② 数据层
+   ========================================================= */
+const CITIES = ["澳门","郑州","北京","成都","西安","长沙","广州","上海","重庆","杭州"];
+
+const DATA = {
+  /* ---------- 自主烹饪 ---------- */
+  cook: [
+    {id:"c01",n:"番茄炒蛋",e:"🍅",t:"新手第一道，酸甜下饭，五分钟出锅的国民菜",time:"10 分钟",kcal:220,lvl:"入门",serv:"2 人份",
+     ing:[["番茄","2 个 · 约 300g"],["鸡蛋","3 个"],["小葱","1 根"],["白糖","1 小勺"],["盐","2g"],["食用油","15ml"]],
+     steps:["番茄顶部划十字，开水烫 20 秒撕皮，切滚刀块；小葱切末。",
+            "鸡蛋加一小撮盐打散。热锅倒 10ml 油，油温六成热下蛋液，边缘凝固再推散，七成熟盛出。",
+            "锅内留底油，中火下番茄炒 2 分钟，炒到出沙、汤汁变浓，加糖和盐。",
+            "倒回鸡蛋翻匀 30 秒，关火撒葱花。"],
+     notes:["番茄一定要炒到「出沙」再回鸡蛋，否则整盘水汪汪。","鸡蛋七成熟盛出，回锅后刚好嫩，全熟再回锅就老了。","那勺糖不是为了甜，是压番茄的酸。"],
+     kn:"按 2 人份估算，含油 15ml（约 135 kcal）"},
+    {id:"c02",n:"可乐鸡翅",e:"🍗",t:"只靠一罐可乐，零厨艺也能做出黏嘴的酱汁",time:"30 分钟",kcal:330,lvl:"入门",serv:"2–3 人份",
+     ing:[["鸡中翅","10 个"],["可乐","330ml 一罐"],["生抽","2 勺"],["老抽","半勺"],["姜","4 片"],["料酒","1 勺"],["白芝麻","少许"]],
+     steps:["鸡翅两面各划两刀，冷水下锅加姜片和料酒，煮开撇沫，捞出擦干。",
+            "平底锅少油，鸡翅皮朝下小火煎 4 分钟至金黄，翻面再煎 2 分钟。",
+            "倒入可乐（没过鸡翅一半即可）、生抽、老抽，大火煮开转中小火焖 12 分钟。",
+            "开盖大火收汁，不断翻动让每只都裹上糖色，撒白芝麻。"],
+     notes:["鸡翅必须擦干再煎，带水下锅只会溅油、不上色。","收汁时人别走开，糖分高，30 秒就能糊。","可乐已经够甜，不要再加糖。"],
+     kn:"按 10 只估算，约 330 kcal / 3 只"},
+    {id:"c03",n:"麻婆豆腐",e:"🌶️",t:"麻辣鲜香烫，一勺豆腐能扒半碗饭",time:"20 分钟",kcal:260,lvl:"简单",serv:"2 人份",
+     ing:[["嫩豆腐","1 盒 · 400g"],["牛肉末","80g"],["郫县豆瓣酱","1 大勺"],["花椒粉","1 小勺"],["蒜末","2 瓣"],["生抽","1 勺"],["淀粉水","3 勺"],["小葱","1 根"]],
+     steps:["豆腐切 2cm 方块，放淡盐水里泡 3 分钟去豆腥，捞出沥干。",
+            "热锅冷油下牛肉末，中火炒到酥香出油，加豆瓣酱和蒜末炒出红油。",
+            "加 200ml 热水烧开，轻轻推入豆腐，中小火煮 4 分钟。",
+            "分三次淋淀粉水勾芡，每次都等汤汁收紧再加，最后撒花椒粉和葱花。"],
+     notes:["豆腐别用铲子翻，端锅晃或者用勺背推，否则全碎。","花椒粉最后撒，早放会苦。","勾芡分三次，芡才挂得住、不出水。"],
+     kn:"按 2 人份估算，含牛肉末 80g"},
+    {id:"c04",n:"蒜蓉西兰花",e:"🥦",t:"十分钟的清爽配菜，减脂期也能放心吃",time:"10 分钟",kcal:95,lvl:"入门",serv:"2 人份",
+     ing:[["西兰花","1 颗 · 约 350g"],["大蒜","4 瓣"],["盐","2g"],["橄榄油","10ml"],["蚝油","半勺"]],
+     steps:["西兰花切小朵，用淡盐水泡 10 分钟，冲净。",
+            "水开加几滴油和一点盐，西兰花焯 60 秒立刻捞出过凉水，颜色才翠。",
+            "蒜切末，冷油下锅小火炒香（别炒黄）。",
+            "下西兰花大火翻炒 1 分钟，加盐和蚝油炒匀出锅。"],
+     notes:["焯水 60 秒够了，久了发黄发软。","过凉水这一步别省，是脆的关键。","蒜末小火炒香，大火直接焦。"],
+     kn:"按 2 人份估算，油 10ml"},
+    {id:"c05",n:"红烧肉",e:"🥘",t:"周末慢炖一锅，糖色红亮、肥而不腻",time:"90 分钟",kcal:580,lvl:"中等",serv:"3–4 人份",
+     ing:[["五花肉","750g"],["冰糖","25g"],["生抽","3 勺"],["老抽","1 勺"],["料酒","3 勺"],["姜","5 片"],["八角","2 颗"],["桂皮","1 段"],["香葱","2 根"]],
+     steps:["五花肉切 3cm 见方，冷水下锅加姜片料酒，煮 5 分钟撇沫，捞出温水洗净。",
+            "锅烧热不放油，肉块下锅小火煸 6 分钟，逼出多余油脂，盛出。",
+            "锅内留少许油，下冰糖小火炒到枣红色起小泡，立刻倒肉块翻炒上色。",
+            "加料酒、生抽、老抽、八角桂皮、姜片，倒热水没过肉，大火烧开转小火炖 60 分钟。",
+            "开盖大火收汁 8 分钟至浓稠挂勺，撒葱花。"],
+     notes:["炒糖色是关键：糖化开变枣红、起细泡就要下肉，晚 5 秒就苦。","全程加热水，冷水会让肉紧缩发柴。","想更省事可用电饭煲「煲汤」档 1 小时，收汁仍在炒锅做。"],
+     kn:"按 4 人份估算，五花肉 750g，油脂较多"},
+    {id:"c06",n:"酸辣土豆丝",e:"🥔",t:"脆生生一盘，配白粥配米饭都对",time:"15 分钟",kcal:180,lvl:"入门",serv:"2 人份",
+     ing:[["土豆","2 个 · 约 400g"],["干辣椒","3 个"],["花椒","10 粒"],["白醋","2 勺"],["盐","3g"],["青椒","半个"]],
+     steps:["土豆去皮切细丝，越细越好，放清水里反复抓洗 3 次，洗掉表面淀粉。",
+            "泡在加了几滴白醋的清水里备用，炒前沥干。",
+            "热锅倒油，小火炸香花椒和干辣椒，捞出花椒。",
+            "转大火下土豆丝和青椒丝，快炒 90 秒，沿锅边淋白醋，加盐炒匀立刻出锅。"],
+     notes:["洗淀粉 + 大火快炒 = 脆。这两点做不到就会黏成一坨。","醋分两次放：炒时一次提脆，出锅前一次提香。","土豆丝别提前太久切，会氧化发黑。"],
+     kn:"按 2 人份估算，含油 15ml"},
+    {id:"c07",n:"清蒸鲈鱼",e:"🐟",t:"只用盐和蒸鱼豉油，吃的是鱼肉本身的鲜",time:"25 分钟",kcal:200,lvl:"简单",serv:"2–3 人份",
+     ing:[["鲈鱼","1 条 · 约 600g"],["姜","1 块"],["小葱","4 根"],["蒸鱼豉油","3 勺"],["料酒","1 勺"],["食用油","15ml"]],
+     steps:["鱼处理干净，两面各划 3 刀，用料酒和少许盐抹匀，鱼腹塞姜片葱段，腌 10 分钟。",
+            "盘底垫两根筷子或葱段，把鱼架起来，水开后上锅大火蒸 8 分钟（600g 左右），关火焖 2 分钟。",
+            "倒掉盘中腥水，去掉旧葱姜，铺上新的葱丝姜丝。",
+            "淋蒸鱼豉油，另起锅把油烧到冒烟，浇在葱丝上，「嗞」一声即成。"],
+     notes:["蒸鱼的水一定要先烧开再放鱼，冷水上锅肉会老。","8 分钟是 600g 的基准，鱼每大 100g 加 1 分钟。","盘里的水必须倒掉，那是腥味来源。"],
+     kn:"按 3 人份估算，鱼肉本身约 110 kcal / 100g"},
+    {id:"c08",n:"宫保鸡丁",e:"🥜",t:"酸甜微辣带荔枝口，鸡丁滑嫩不柴",time:"25 分钟",kcal:350,lvl:"中等",serv:"2 人份",
+     ing:[["鸡腿肉","300g"],["熟花生米","50g"],["干辣椒","6 个"],["花椒","1 小勺"],["大葱","1 段"],["生抽","1 勺"],["香醋","1 勺"],["白糖","1 勺"],["淀粉","1 勺"]],
+     steps:["鸡腿肉去骨切 1.5cm 丁，加生抽、料酒、淀粉抓匀，封一层油腌 15 分钟。",
+            "调碗汁：生抽 1 勺 + 香醋 1 勺 + 糖 1 勺 + 淀粉半勺 + 水 2 勺。",
+            "热锅多油，鸡丁下锅滑散至变白盛出。",
+            "锅留底油，小火炒香干辣椒和花椒，下葱段，回鸡丁，倒碗汁大火翻匀，最后放花生米。"],
+     notes:["花生米最后放，早放就不脆了。","碗汁一次性倒，翻两下就出锅，久炒会糊。","糖醋比例 1:1 是荔枝口的基础，喜欢酸一点就 1:1.2。"],
+     kn:"按 2 人份估算，含花生 50g"},
+    {id:"c09",n:"冬瓜排骨汤",e:"🍲",t:"清甜不油腻，夏天喝一整锅都没负担",time:"60 分钟",kcal:260,lvl:"简单",serv:"3 人份",
+     ing:[["肋排","500g"],["冬瓜","500g"],["姜","4 片"],["料酒","2 勺"],["枸杞","10 粒"],["盐","4g"],["白胡椒","少许"]],
+     steps:["排骨冷水下锅，加姜片料酒，煮开撇净浮沫，捞出用温水冲净。",
+            "排骨放入砂锅，加 1.5L 热水和姜片，大火烧开转小火炖 40 分钟。",
+            "冬瓜去皮切厚片，下锅再炖 12 分钟至半透明。",
+            "加盐、白胡椒，撒枸杞，关火焖 3 分钟。"],
+     notes:["盐一定最后放，早放排骨肉会紧。","冬瓜别切太薄，容易煮化。","想汤色奶白就先大火滚 10 分钟再转小火。"],
+     kn:"按 3 人份估算，撇去浮油后更低"},
+    {id:"c10",n:"糖醋里脊",e:"🍖",t:"外壳酥、里面嫩，小孩和成年人都拦不住",time:"35 分钟",kcal:460,lvl:"中等",serv:"2–3 人份",
+     ing:[["猪里脊","350g"],["鸡蛋","1 个"],["淀粉","60g"],["面粉","20g"],["番茄酱","3 勺"],["白糖","2 勺"],["白醋","2 勺"],["盐","3g"]],
+     steps:["里脊切手指粗条，加盐、料酒、白胡椒腌 15 分钟。",
+            "鸡蛋 + 淀粉 + 面粉 + 少量水调成能挂住筷子的糊，肉条裹匀。",
+            "油温六成热（筷子插入冒小泡）下锅炸 3 分钟定型捞出；油温升至八成热复炸 40 秒至金黄酥脆。",
+            "另起锅，番茄酱 + 糖 + 醋 + 3 勺水小火熬到冒大泡变稠，倒入肉条快速翻匀。"],
+     notes:["复炸是酥脆的唯一办法，别省。","酱汁熬到「大泡转小泡」再下肉，太稀会脱浆。","裹酱后立刻上桌，放五分钟就软。"],
+     kn:"按 3 人份估算，油炸吸油约 40g"},
+    {id:"c11",n:"香菇青菜",e:"🍄",t:"最省事的一盘绿，配任何主食都不抢戏",time:"12 分钟",kcal:110,lvl:"入门",serv:"2 人份",
+     ing:[["小油菜","400g"],["干香菇","6 朵"],["蒜","3 瓣"],["蚝油","1 勺"],["盐","2g"],["淀粉水","2 勺"]],
+     steps:["干香菇温水泡 30 分钟（可提前泡），切片，泡菇水留半碗。",
+            "青菜洗净对半切，水开加盐和几滴油，焯 30 秒捞出摆盘。",
+            "热锅下蒜末炒香，下香菇片炒 2 分钟，加蚝油和泡菇水烧开。",
+            "淋淀粉水收薄芡，浇在青菜上。"],
+     notes:["泡菇水是天然味精，别倒掉。","青菜焯水加油，颜色才亮。","芡要薄，能挂住就行。"],
+     kn:"按 2 人份估算"},
+    {id:"c12",n:"虾仁滑蛋",e:"🍤",t:"嫩到会抖的蛋，十分钟端上桌",time:"15 分钟",kcal:240,lvl:"简单",serv:"2 人份",
+     ing:[["虾仁","150g"],["鸡蛋","4 个"],["牛奶","2 勺"],["淀粉","1 小勺"],["盐","3g"],["白胡椒","少许"],["黄油或油","15ml"]],
+     steps:["虾仁开背去虾线，加盐、白胡椒、淀粉抓匀，腌 10 分钟。",
+            "鸡蛋加牛奶、盐打散，蛋液过筛一遍更细腻。",
+            "热锅下油，虾仁中火炒 1 分钟变红盛出。",
+            "转小火倒蛋液，用铲子从边缘往中心慢慢推，还有三成液体时倒回虾仁，关火用余温拌两下。"],
+     notes:["全程小火，火大就成炒蛋块。","关火时蛋液还要是湿的，余温会继续凝固。","加牛奶或两勺水，蛋更嫩。"],
+     kn:"按 2 人份估算，含虾仁 150g"},
+    {id:"c13",n:"手撕包菜",e:"🥬",t:"锅气最足的一道素菜，配米饭能吃两碗",time:"12 分钟",kcal:130,lvl:"入门",serv:"2 人份",
+     ing:[["包菜","半颗 · 约 400g"],["五花肉","50g"],["干辣椒","4 个"],["蒜","3 瓣"],["生抽","1 勺"],["香醋","1 勺"],["盐","2g"]],
+     steps:["包菜用手撕成大片（撕的比切的好吃，断面不规则更挂汁），洗净沥干。",
+            "五花肉切薄片，冷锅下锅小火煸出油。",
+            "下蒜片、干辣椒炒香，转最大火倒包菜，快速翻炒 90 秒。",
+            "沿锅边淋生抽和香醋，加盐炒匀立刻出锅。"],
+     notes:["包菜必须沥干，带水下锅就变成煮包菜。","全程最大火，锅要够热，这才有锅气。","醋沿锅边淋，香味才出得来。"],
+     kn:"按 2 人份估算"},
+    {id:"c14",n:"咖喱鸡饭",e:"🍛",t:"一锅炖完，第二天带饭更好吃",time:"40 分钟",kcal:560,lvl:"简单",serv:"2 人份",
+     ing:[["鸡腿肉","350g"],["土豆","1 个"],["胡萝卜","1 根"],["洋葱","半个"],["咖喱块","2 小块"],["椰浆或牛奶","100ml"],["米饭","2 碗"]],
+     steps:["鸡腿肉切块，用盐和料酒腌 10 分钟；土豆胡萝卜切滚刀块，洋葱切丝。",
+            "热锅下洋葱炒到微焦出甜味，下鸡肉炒至变色。",
+            "加土豆胡萝卜翻炒，倒 400ml 水，煮开后小火炖 15 分钟至土豆软。",
+            "关小火放咖喱块搅化，倒椰浆煮 3 分钟至浓稠，浇在米饭上。"],
+     notes:["咖喱块要关小火放，大火容易糊底。","椰浆最后加，煮久了油水分离。","隔夜咖喱更香，但土豆会吸水变稠，加点热水。"],
+     kn:"按 2 人份估算，含米饭 2 碗"},
+    {id:"c15",n:"皮蛋瘦肉粥",e:"🥣",t:"胃不舒服、想喝点热的时候的第一选择",time:"45 分钟",kcal:300,lvl:"简单",serv:"2 人份",
+     ing:[["大米","100g"],["皮蛋","2 个"],["猪里脊","100g"],["姜丝","少许"],["盐","3g"],["白胡椒","少许"],["香油","几滴"],["小葱","1 根"]],
+     steps:["大米淘净，加 1 勺油和一点盐拌匀腌 15 分钟（这是粥绵密的关键）。",
+            "里脊切细丝，加盐、淀粉、少许油抓匀。",
+            "锅中 1.2L 水烧开下米，大火煮开转小火，盖子留缝煮 30 分钟，中途搅两次防粘。",
+            "皮蛋切小块下锅煮 5 分钟，滑入肉丝煮 2 分钟，加盐、白胡椒、香油、葱花。"],
+     notes:["米先用油盐腌，粥才起胶、绵滑。","肉丝最后 2 分钟下，久了发柴。","皮蛋分两次放：一半煮化增稠，一半最后放保留口感。"],
+     kn:"按 2 人份估算"},
+    {id:"c16",n:"阳春面",e:"🍜",t:"只有一碗清汤，却是深夜最治愈的东西",time:"10 分钟",kcal:380,lvl:"入门",serv:"1 人份",
+     ing:[["细面条","120g"],["猪油","1 小勺"],["生抽","1 勺"],["葱花","1 把"],["盐","1g"],["高汤或热水","350ml"],["青菜","2 棵"]],
+     steps:["碗里放猪油、生抽、盐、一半葱花。",
+            "高汤烧滚，冲进碗里把猪油化开。",
+            "另起锅水开下面条，煮 2 分钟，最后 20 秒下青菜。",
+            "面条捞进碗里，撒剩下的葱花。"],
+     notes:["猪油是灵魂，换成植物油味道差一半。","面和水要分开煮，否则汤浑。","葱花一半冲汤一半最后撒，一个出香一个提鲜。"],
+     kn:"按 1 人份估算"},
+    {id:"c17",n:"鱼香茄子",e:"🍆",t:"没有鱼，但那种酸甜咸辣最下饭",time:"25 分钟",kcal:320,lvl:"中等",serv:"2 人份",
+     ing:[["长茄子","2 根 · 约 400g"],["肉末","80g"],["郫县豆瓣酱","1 勺"],["蒜末","3 瓣"],["姜末","少许"],["生抽","1 勺"],["香醋","1 勺"],["白糖","1 勺"],["淀粉","1 勺"]],
+     steps:["茄子切条，撒盐腌 10 分钟挤掉水分（能大幅减少吸油）。",
+            "调碗汁：生抽、醋、糖、淀粉、3 勺水。",
+            "热锅少油，茄子中火煎到两面软塌金黄，盛出。",
+            "锅留底油炒肉末，加豆瓣酱、姜蒜炒出红油，倒茄子和碗汁，大火翻匀收汁。"],
+     notes:["茄子先腌再煎，油能省一半以上。","豆瓣酱本身很咸，盐要少放或不放。","碗汁提前调好，这道菜全程大火，没时间现调。"],
+     kn:"按 2 人份估算"},
+    {id:"c18",n:"番茄牛腩",e:"🐂",t:"炖足一小时的浓汤，拌饭拌面都合适",time:"100 分钟",kcal:420,lvl:"中等",serv:"3 人份",
+     ing:[["牛腩","700g"],["番茄","4 个"],["洋葱","1 个"],["姜","4 片"],["番茄膏","1 勺"],["生抽","2 勺"],["冰糖","10g"],["八角","1 颗"]],
+     steps:["牛腩切块，冷水下锅焯水，撇沫后温水洗净。",
+            "热锅下洋葱炒软，加番茄块炒到完全出沙，加番茄膏炒匀。",
+            "下牛腩、生抽、冰糖、八角、姜片，倒热水没过，大火烧开转小火炖 70 分钟。",
+            "开盖大火收 10 分钟，汤汁浓稠发亮，加盐调味。"],
+     notes:["番茄一定要炒出沙，这是汤浓的唯一来源。","番茄膏不是番茄酱，浓缩度高，一勺就够。","牛腩别切太小，炖完会缩。"],
+     kn:"按 3 人份估算"},
+    {id:"c19",n:"蛋炒饭",e:"🍚",t:"隔夜饭的最终归宿，锅气十足",time:"10 分钟",kcal:480,lvl:"入门",serv:"1 人份",
+     ing:[["隔夜米饭","1 碗"],["鸡蛋","2 个"],["小葱","2 根"],["火腿或腊肠","50g"],["生抽","半勺"],["盐","2g"],["油","15ml"]],
+     steps:["米饭用手抓散，没有结块；鸡蛋打散。",
+            "热锅多油，倒蛋液快速划散成小块，盛出。",
+            "锅留油下火腿丁炒香，倒米饭大火翻炒 2 分钟，用铲背压散。",
+            "回鸡蛋，加盐和生抽，撒葱花，翻炒 30 秒出锅。"],
+     notes:["隔夜饭水分少才好炒，新饭先摊凉吹干。","大火 + 不停翻，米饭才会一颗颗跳。","生抽只为上色和酱香，半勺足够。"],
+     kn:"按 1 人份估算，油 15ml"},
+    {id:"c20",n:"冬瓜虾皮汤",e:"🥒",t:"五分钟一锅清汤，热量低到可以当加餐",time:"10 分钟",kcal:70,lvl:"入门",serv:"2 人份",
+     ing:[["冬瓜","400g"],["虾皮","1 小把"],["姜丝","少许"],["盐","2g"],["香油","几滴"],["小葱","1 根"]],
+     steps:["冬瓜去皮切薄片。",
+            "锅中少许油，下姜丝和虾皮小火炒香（虾皮炒过才不腥）。",
+            "加 600ml 水烧开，下冬瓜煮 5 分钟至透明。",
+            "加盐、香油、葱花。"],
+     notes:["虾皮先炒香，是这锅汤的全部鲜味来源。","冬瓜切薄才 5 分钟熟。","想更饱可以打一个蛋花进去，只多 70 kcal。"],
+     kn:"按 2 人份估算，几乎不含脂肪"}
+  ],
+
+  /* ---------- 一键跟随（校园 / 附近照抄） ---------- */
+  campus: [
+    {id:"m01",n:"食堂两荤一素",e:"🍚",where:"学校食堂任意窗口",price:"12–18 元",wait:"5 分钟",kcal:"约 700–850 kcal",
+     order:["荤菜选带汁的：红烧肉、糖醋里脊、土豆烧鸡，汁能拌饭","素菜挑深色的：西兰花、油麦菜、菠菜，比土豆丝划算","再打一碗免费的汤，饱腹感立刻上来"],
+     notes:["11:40 前去，人少、菜刚出锅","想控热量：米饭打半份 + 多一个素菜，能省 200 kcal","别在窗口犹豫太久，后面的同学会催"]},
+    {id:"m02",n:"黄焖鸡米饭",e:"🍲",where:"南门小吃街 / 外卖平台",price:"18–24 元",wait:"10 分钟",kcal:"约 800 kcal",
+     order:["微辣 + 加一份土豆，汤汁最下饭","米饭单装，拌着吃不容易糊","配一瓶无糖茶，解腻"],
+     notes:["外卖点到手先开盖散热，砂锅焖久了鸡肉会老","汤汁咸，别全倒进饭里","加宽粉比加米饭更香，但热量更高"]},
+    {id:"m03",n:"麻辣香锅",e:"🌶️",where:"商业街 / 大学城三楼",price:"25–35 元",wait:"15 分钟",kcal:"约 900–1100 kcal",
+     order:["必点：藕片、土豆、宽粉、午餐肉、鹌鹑蛋","蔬菜占一半，肉占三成，别全点丸子","微辣 + 少油，能少 150 kcal"],
+     notes:["按重量称，容易一不小心点超 40 元","两个人拼一锅最划算","吃完多喝水，钠含量很高"]},
+    {id:"m04",n:"螺蛳粉",e:"🍜",where:"宿舍楼下 / 外卖",price:"13–18 元",wait:"12 分钟",kcal:"约 600 kcal",
+     order:["加腐竹和酸笋，是灵魂","少放辣油包，能省 100 kcal","配一个卤蛋补蛋白"],
+     notes:["宿舍吃记得开窗，室友会记仇","汤别喝完，钠含量惊人","米粉先泡再煮更弹"]},
+    {id:"m05",n:"兰州拉面",e:"🐄",where:"校门口 / 清真面馆",price:"15–20 元",wait:"8 分钟",kcal:"约 650 kcal",
+     order:["二细 + 多香菜 + 一勺辣子","加一份牛肉（10 元左右）蛋白更够","配一碟凉拌小菜"],
+     notes:["面要现拉现煮，端上来三分钟内吃完最好","汤是牛骨熬的，喝着香但盐不低","加面通常免费或半价，男生别不好意思问"]},
+    {id:"m06",n:"沙县小吃（拌面 + 扁肉）",e:"🥟",where:"学校周边 / 24 小时店",price:"14–18 元",wait:"6 分钟",kcal:"约 700 kcal",
+     order:["花生酱拌面 + 一碗扁肉，是标准配置","加个卤蛋或蒸饺","要一碗清汤，拌面偏干"],
+     notes:["凌晨两点也开门，赶ddl时的救命店","拌面上桌立刻拌，凉了会坨","蒸饺比煎饺热量低不少"]},
+    {id:"m07",n:"煎饼果子",e:"🥞",where:"东门早餐摊",price:"7–10 元",wait:"3 分钟",kcal:"约 450 kcal",
+     order:["加两个蛋，蛋白质够顶到中午","薄脆要现炸的","少刷酱，甜面酱含糖高"],
+     notes:["7:30 前不用排队","加肠加辣条是热量炸弹，偶尔为之","边走边吃小心烫"]},
+    {id:"m08",n:"手抓饼加蛋",e:"🫓",where:"便利店 / 夜市摊",price:"7–9 元",wait:"4 分钟",kcal:"约 400 kcal",
+     order:["加蛋 + 生菜 + 少酱","不要双份芝士，热量翻倍","配一杯豆浆"],
+     notes:["起酥油多，一周别超过两次","现做的比预包装的好吃太多","趁热吃，凉了满手油"]},
+    {id:"m09",n:"便利店关东煮",e:"🍢",where:"宿舍楼下便利店",price:"10–15 元",wait:"2 分钟",kcal:"约 300 kcal",
+     order:["萝卜、海带结、魔芋丝、溏心蛋是低卡首选","少拿丸子类，淀粉和油都高","汤可以喝两口，别全喝"],
+     notes:["深夜最不罪恶的一顿","关东煮越晚越咸，汤别多喝","配一个饭团刚好八分饱"]},
+    {id:"m10",n:"新疆炒米粉",e:"🍝",where:"大学城 / 外卖",price:"18–25 元",wait:"15 分钟",kcal:"约 850 kcal",
+     order:["中辣 + 加一份牛肉","加芹菜，解腻又增香","配一杯酸奶"],
+     notes:["辣度很冲，第一次建议微辣","米粉很扎实，一份够两个人分","吃完记得刷牙，味道重"]},
+    {id:"m11",n:"石锅拌饭",e:"🍳",where:"商场负一层 / 韩餐小店",price:"20–28 元",wait:"12 分钟",kcal:"约 700 kcal",
+     order:["多要一份蔬菜，拌开更好吃","锅巴是精华，别急着拌","酱单独要，自己控制量"],
+     notes:["石锅很烫，别用手碰","拌饭酱甜咸，全倒会偏咸","加个煎蛋更满足，只多 90 kcal"]},
+    {id:"m12",n:"重庆小面",e:"🍲",where:"校门口 / 老街面馆",price:"12–16 元",wait:"7 分钟",kcal:"约 600 kcal",
+     order:["豌杂面 + 少辣","加一份青菜","要不要汤提前说，干馏更香"],
+     notes:["重庆本地吃法：二两刚好，三两管饱","辣度差异很大，第一次点微辣","面端上来立刻拌，不然坨"]},
+    {id:"m13",n:"鸡公煲",e:"🐔",where:"大学城 / 夜市",price:"28–40 元（2 人）",wait:"20 分钟",kcal:"约 900 kcal（2 人份）",
+     order:["微辣 + 加土豆和宽粉","配两碗米饭，汤汁拌饭是重点","加一份青菜解腻"],
+     notes:["两个人点小份刚好","越煮越咸，中间可以让老板加水","别穿白衣服"]},
+    {id:"m14",n:"便利店饭团 + 关东煮",e:"🍙",where:"24 小时便利店",price:"12–16 元",wait:"1 分钟",kcal:"约 400 kcal",
+     order:["三文鱼或金枪鱼饭团 + 2 串关东煮","加一杯无糖茶","饭团选杂粮的更好"],
+     notes:["赶时间的最优解，1 分钟解决","饭团别放太久，海苔会软","下午 5 点后常打折"]},
+    {id:"m15",n:"下馆子 · 烤肉",e:"🥩",where:"商场 4 楼 / 大学城烤肉店",price:"70–100 元 / 人",wait:"30 分钟（要排队）",kcal:"约 900–1200 kcal",
+     order:["五花肉 + 牛舌 + 一份蔬菜拼盘","先烤蔬菜垫底，再烤肥肉","配生菜和大蒜，解腻又提味"],
+     notes:["周末 18:00 后必排队，建议 17:00 到或线上取号","自助烤容易烤老，让店员帮烤第一轮","四个人点套餐最划算"]},
+    {id:"m16",n:"下馆子 · 火锅",e:"🍲",where:"市区火锅店",price:"80–120 元 / 人",wait:"40 分钟",kcal:"约 1000–1400 kcal",
+     order:["鸳鸯锅，清汤那边涮蔬菜","毛肚七上八下，鸭肠十秒","蘸料少麻酱多蒜泥香菜，热量差一倍"],
+     notes:["提前线上取号，能省半小时","四个人以上才好点菜","吃完喝点酸奶或普洱"]},
+    {id:"m17",n:"下馆子 · 烧烤",e:"🍢",where:"夜市 / 大排档",price:"50–80 元 / 人",wait:"15 分钟",kcal:"约 800 kcal",
+     order:["烤茄子、烤韭菜、烤玉米先点","肉串点五花和羊肉，别全点腰子","配一份凉拌黄瓜"],
+     notes:["19:00 后是高峰","先点一轮吃完再加，别一次点太多","路边摊注意卫生，选人多的那家"]},
+    {id:"m18",n:"下馆子 · 川菜小馆",e:"🌶️",where:"老城区苍蝇馆子",price:"50–70 元 / 人",wait:"20 分钟",kcal:"约 900 kcal",
+     order:["水煮肉片 + 干煸豆角 + 一份青菜","人多可以加毛血旺","米饭按人头点，川菜太下饭"],
+     notes:["苍蝇馆子看人气，本地人多的准没错","辣度提前说，很多店默认很辣","四个人点三菜一汤刚好"]}
+  ],
+
+  /* ---------- 尝尝特色（按城市） ---------- */
+  local: {
+    "澳门":[
+      {id:"p-mo-1",n:"Dino 汉堡",sign:["双层芝士牛肉堡","黑松露薯条","手打牛肉饼"],price:"MOP 60–90 / 人",area:"新马路 · 氹仔都有店",tag:"本地人排队的现煎牛肉堡，肉汁足、面包微甜，属于「来澳门必吃一次」的类型",notes:["午市和晚市都要排队，15–30 分钟常见","套餐加薯条更划算，单点汉堡容易吃不饱","堂食位置少，可以打包到附近公园坐着吃"]},
+      {id:"p-mo-2",n:"实食记",sign:["猪扒包","冻奶茶","菠萝油"],price:"MOP 40–60 / 人",area:"十月初五日街一带",tag:"老派茶餐厅，猪扒包外脆内软、猪扒带汁，配一杯冻奶茶就是标准的澳门下午",notes:["下午茶时段（15:00–17:00）最舒服","猪扒包现做，出餐慢一点别催","座位窄，人多建议错峰"]},
+      {id:"p-mo-3",n:"安德鲁饼店",sign:["葡式蛋挞","木糠布甸"],price:"MOP 15–40 / 人",area:"路环市区",tag:"葡挞的源头店之一，挞皮层层起酥、蛋液焦香，出炉十分钟内最好吃",notes:["出炉时间大概是整点和半点，卡着点去","路环店比市区店人少","带走比堂食方便，热的时候别盖盖子"]},
+      {id:"p-mo-4",n:"黄枝记粥面",sign:["云吞面","及第粥","虾子捞面"],price:"MOP 45–70 / 人",area:"议事亭前地附近",tag:"五十多年的老面店，竹升面弹牙，汤头清而有味，逛完大三巴顺路就能吃",notes:["面要趁热吃，凉了就坨","云吞面分量不大，男生建议加一份粥","午市人多，11:30 前到"]}
+    ],
+    "郑州":[
+      {id:"p-zz-1",n:"方中山胡辣汤",sign:["胡辣汤","油馍头","水煎包"],price:"10–20 元 / 人",area:"人民路 / 多家分店",tag:"郑州人的早餐信仰，胡椒和羊肉的浓香，配油馍头泡着吃",notes:["早上 6:30 开门，8 点后开始排队","第一次喝建议微辣，胡辣汤后劲足","汤配油馍头是标准吃法，别单喝"]},
+      {id:"p-zz-2",n:"合记烩面",sign:["羊肉烩面","小菜"],price:"25–40 元 / 人",area:"人民路总店",tag:"郑州烩面的招牌，宽面筋道，羊肉汤熬得奶白，一碗下去很顶",notes:["面要现拉，等 10 分钟是正常的","汤偏咸，可以让师傅少放盐","加一份糖蒜，解腻"]},
+      {id:"p-zz-3",n:"葛记焖饼",sign:["坛子肉焖饼","鸡蛋焖饼"],price:"20–35 元 / 人",area:"德化街附近",tag:"老字号，饼丝吸饱肉汁，锅气足，是郑州人从小吃到大的味道",notes:["焖饼偏油，配一碗紫菜汤正好","坛子肉焖饼最经典，第一次点这个","午市 12 点要等位"]},
+      {id:"p-zz-4",n:"蔡记蒸饺",sign:["三鲜蒸饺","灌汤包"],price:"25–45 元 / 人",area:"二七广场周边",tag:"皮薄到透光，一咬一包汤，配一碗蛋花汤就是舒服的一顿",notes:["先咬小口放汤，别一口闷，会烫","蒸饺现蒸，等 8 分钟","两人一笼加一汤刚好"]}
+    ],
+    "北京":[
+      {id:"p-bj-1",n:"四季民福烤鸭",sign:["果木烤鸭","鸭架汤","芥末鸭掌"],price:"120–180 元 / 人",area:"故宫店 / 多家",tag:"鸭皮蘸白糖入口即化，能看到片鸭全过程，故宫店窗外就是角楼",notes:["务必提前线上取号，热门时段要等 1 小时","半只够两人，一只够四人","鸭架做汤比椒盐更值"]},
+      {id:"p-bj-2",n:"姚记炒肝",sign:["炒肝","包子","卤煮"],price:"20–35 元 / 人",area:"鼓楼东大街",tag:"鼓楼边上的老北京早点铺，炒肝浓稠带蒜香，配二两包子",notes:["炒肝要转着碗喝，不用勺是老规矩","早上人多，10 点后好一些","卤煮味重，第一次可先点半份"]},
+      {id:"p-bj-3",n:"聚宝源涮肉",sign:["手切鲜羊肉","麻酱小料","糖火烧"],price:"100–150 元 / 人",area:"牛街",tag:"牛街的清真涮肉，手切羊肉立盘不倒，麻酱小料是灵魂",notes:["17:00 前去排队，否则一小时起步","先涮羊肉再涮菜，汤才清","糖火烧当主食，别点太多"]},
+      {id:"p-bj-4",n:"护国寺小吃",sign:["豆汁儿","焦圈","驴打滚"],price:"15–30 元 / 人",area:"护国寺街",tag:"一站吃齐北京小吃，豆汁儿是勇气测试，甜口的驴打滚更保险",notes:["豆汁儿慎点，可以先要小碗试试","驴打滚、艾窝窝都值得试","早点时段品类最全"]}
+    ],
+    "成都":[
+      {id:"p-cd-1",n:"陈麻婆豆腐",sign:["麻婆豆腐","夫妻肺片","回锅肉"],price:"50–80 元 / 人",area:"青羊正街 / 骡马市",tag:"麻婆豆腐的祖店，麻辣烫香酥嫩，一勺能扒两碗饭",notes:["麻婆豆腐必点，凉了会腥，趁热吃","辣度可以要求减，但正宗就是很辣","中午 12 点前到"]},
+      {id:"p-cd-2",n:"龙抄手",sign:["红油抄手","清汤抄手","钟水饺"],price:"30–50 元 / 人",area:"春熙路",tag:"成都小吃集合店，一碗抄手配几样小点心，游客友好",notes:["红油抄手香而不燥，第一次推荐这个","小吃拼盘可以一次尝好几种","春熙路店人多，可去其他分店"]},
+      {id:"p-cd-3",n:"甘记肥肠粉",sign:["肥肠粉","锅盔","冒节子"],price:"15–25 元 / 人",area:"小通巷 / 多家",tag:"红薯粉滑、肥肠处理得干净，加一个现烤锅盔蘸汤",notes:["锅盔要现烤的，脆","可以让老板多给点汤","加辣要提前说，默认给得很足"]},
+      {id:"p-cd-4",n:"玉林串串香",sign:["牛肉串","藕片","干碟"],price:"60–90 元 / 人",area:"玉林路",tag:"成都夜生活的标准答案，签子按根数算钱，配干碟最香",notes:["数签子前先问清单价","干碟比油碟更能吃出香味","晚上 21:00 后最热闹"]}
+    ],
+    "西安":[
+      {id:"p-xa-1",n:"子午路张记肉夹馍",sign:["腊汁肉夹馍","凉皮","冰峰"],price:"15–30 元 / 人",area:"子午路 / 多家分店",tag:"白吉馍现打，腊汁肉肥瘦相间，咬下去汁水会流出来",notes:["要「肥瘦」才香，纯瘦会干","配冰峰汽水是西安标配","早上去馍最脆"]},
+      {id:"p-xa-2",n:"老孙家泡馍",sign:["羊肉泡馍","糖蒜"],price:"40–60 元 / 人",area:"东大街",tag:"自己掰馍是老规矩，掰得越碎越入味，配糖蒜解腻",notes:["馍要掰成黄豆大小，别偷懒","掰馍大概要 15 分钟，不赶时间再去","汤可以免费续"]},
+      {id:"p-xa-3",n:"魏家凉皮",sign:["麻酱凉皮","肉夹馍","南瓜粥"],price:"15–25 元 / 人",area:"全城连锁",tag:"连锁但稳定，凉皮筋道、麻酱浓，赶时间时的可靠选择",notes:["麻酱凉皮比红油更香","套餐比单点划算","各家分店口味略有差异"]},
+      {id:"p-xa-4",n:"回民街 · 老金家菜蛋夹馍",sign:["菜蛋夹馍","甑糕"],price:"10–20 元 / 人",area:"回民街",tag:"回民街里相对不坑的一家，菜蛋夹馍咸香，甑糕甜糯",notes:["回民街主街贵，往巷子里走更实惠","甑糕趁热吃，凉了发硬","现金和扫码都行，别被强推套餐"]}
+    ],
+    "长沙":[
+      {id:"p-cs-1",n:"费大厨辣椒炒肉",sign:["辣椒炒肉","擂辣椒皮蛋"],price:"60–90 元 / 人",area:"五一广场 / 多家",tag:"用土猪前腿肉现炒，辣椒香而不死辣，是长沙下饭天花板",notes:["饭点排队久，可线上取号","辣椒炒肉配米饭，按人头点饭","微辣也很辣，怕辣提前说"]},
+      {id:"p-cs-2",n:"黑色经典臭豆腐",sign:["臭豆腐","糖油粑粑"],price:"10–20 元 / 人",area:"坡子街 / 太平街",tag:"外壳炸得酥脆、里面还是嫩的，浇上蒜水和辣椒",notes:["现炸的才好吃，看油锅新不新","一份 6 块，两个人分刚好","糖油粑粑甜，配着吃解辣"]},
+      {id:"p-cs-3",n:"文和友老长沙龙虾馆",sign:["口味虾","猪油拌饭","糖饺子"],price:"100–150 元 / 人",area:"海信广场",tag:"整栋楼复刻八十年代长沙，吃的是氛围加口味虾",notes:["节假日要排队 1–2 小时","口味虾按份点，两个人一份加小菜够","拍照比吃饭更值，别抱太高期待"]}
+    ],
+    "广州":[
+      {id:"p-gz-1",n:"陶陶居",sign:["虾饺","烧卖","冰花炖蛋"],price:"80–120 元 / 人",area:"第十甫路 / 多家",tag:"老字号茶楼，一盅两件，虾饺皮薄馅弹",notes:["早茶 8:00–11:00 最地道","点心按笼点，两个人 5–6 笼刚好","周末要等位，建议 9 点前到"]},
+      {id:"p-gz-2",n:"银记肠粉",sign:["鲜虾肠粉","牛肉肠粉","艇仔粥"],price:"15–25 元 / 人",area:"上下九 / 多家",tag:"布拉肠薄到透光，淋上特调酱油，是广州人的早餐日常",notes:["肠粉要现拉，等 5 分钟","加蛋更香，只多 2 元","配一碗粥刚好"]},
+      {id:"p-gz-3",n:"达扬原味炖品",sign:["椰子炖竹丝鸡","原味炖汤"],price:"30–50 元 / 人",area:"文明路",tag:"整只椰子当炖盅，汤清甜带椰香，广东人熬夜后的续命水",notes:["椰子炖品限量，卖完就没了，早点去","汤要喝完，料可以不吃","店里位置少，多打包"]}
+    ],
+    "上海":[
+      {id:"p-sh-1",n:"大壶春生煎",sign:["鲜肉生煎","咖喱牛肉汤"],price:"20–35 元 / 人",area:"云南南路 / 四川中路",tag:"无汤生煎的代表，底板焦脆、肉馅紧实，是老上海的味道",notes:["先咬破一个小口放气，别一口咬","配咖喱牛肉汤是标准搭配","早上去人少，生煎最新鲜"]},
+      {id:"p-sh-2",n:"南翔馒头店",sign:["蟹粉小笼","鲜肉小笼"],price:"40–80 元 / 人",area:"豫园",tag:"小笼皮薄十八褶，先开窗后吸汤，豫园店游客多但手艺在",notes:["二楼堂食比一楼外卖窗口体验好","蟹粉款贵但值得试一次","别在景区里买其他小吃，溢价高"]},
+      {id:"p-sh-3",n:"阿娘面馆",sign:["黄鱼面","辣肉面"],price:"30–50 元 / 人",area:"思南路",tag:"黄鱼面汤头鲜甜，鱼肉整块不散，上海面馆里的口碑店",notes:["黄鱼面是招牌，卖完就断货","午市 11:30 前到，否则排队","店面小，翻台快"]}
+    ],
+    "重庆":[
+      {id:"p-cq-1",n:"佩姐老火锅",sign:["毛肚","鸭肠","老肉片"],price:"80–120 元 / 人",area:"解放碑 / 多家",tag:"九宫格老火锅，牛油厚重，毛肚七上八下最脆",notes:["微辣对外地人已经很辣，可要鸳鸯","提前线上取号，晚市排队夸张","香油蒜泥碟是标配，别用麻酱"]},
+      {id:"p-cq-2",n:"花市豌杂面",sign:["豌杂面","牛肉面"],price:"12–20 元 / 人",area:"较场口",tag:"豌豆炖得粉糯，杂酱香，重庆小面的标准答案",notes:["要说「二两，干馏」才是本地吃法","辣度可调，第一次点微辣","早上 7 点就开门"]},
+      {id:"p-cq-3",n:"好又来酸辣粉",sign:["酸辣粉","凉糕"],price:"10–18 元 / 人",area:"八一路好吃街",tag:"红薯粉筋道，酸辣冲鼻，边走边吃才是正确姿势",notes:["站着吃是常态，别指望座位","醋和辣椒可以让老板少放","配一碗凉糕解辣"]}
+    ],
+    "杭州":[
+      {id:"p-hz-1",n:"知味观",sign:["虾爆鳝面","小笼","猫耳朵"],price:"50–80 元 / 人",area:"仁和路 / 多家",tag:"杭州老字号，虾爆鳝面汤浓面滑，一次吃齐杭帮小吃",notes:["虾爆鳝面是招牌，价格偏高但值","小吃档口比正餐便宜","湖滨店游客多，可去其他分店"]},
+      {id:"p-hz-2",n:"方老大面",sign:["片儿川","虾仁拌川"],price:"25–40 元 / 人",area:"建国北路",tag:"片儿川的雪菜笋片肉丝三件套，汤鲜面弹，本地人排队",notes:["只做早午两市，卖完收摊","拌川比汤面更香","排队时先想好点什么"]},
+      {id:"p-hz-3",n:"新白鹿餐厅",sign:["蛋黄鸡翅","绿茶饼","西湖醋鱼"],price:"60–90 元 / 人",area:"多家分店",tag:"性价比极高的杭帮菜连锁，人均六十能吃得很体面",notes:["饭点排队，可线上取号","蛋黄鸡翅必点","西湖醋鱼口味偏酸，慎点"]}
+    ]
+  },
+
+  /* ---------- 我少吃点 ---------- */
+  light: [
+    {id:"l01",n:"鸡胸肉沙拉碗",e:"🥗",kcal:320,p:35,c:18,f:11,full:"饱腹感 ★★★★☆",meal:"正餐 · 午餐 / 晚餐",
+     steps:["鸡胸 150g 用盐、黑胡椒、少许橄榄油腌 10 分钟，平底锅中小火两面各煎 3 分钟，静置 2 分钟再切片。",
+            "生菜、圣女果、黄瓜洗净沥干，撕成入口大小。",
+            "油醋汁：橄榄油 5ml + 柠檬汁 10ml + 芥末 3g + 黑胡椒，摇匀淋上。"],
+     notes:["沙拉不顶饱，多半是蛋白质不够，鸡胸给到 150g 才撑得住","酱汁单独装，吃前再淋，能省 100 kcal","加 30g 玉米或藜麦，碳水更均衡"]},
+    {id:"l02",n:"水煮蛋 + 无糖豆浆",e:"🥚",kcal:180,p:16,c:6,f:11,full:"饱腹感 ★★★☆☆",meal:"早餐 · 10 分钟",
+     steps:["鸡蛋冷水下锅，水开计时 7 分钟，捞出泡冷水，蛋黄刚好溏心。",
+            "豆浆加热到 60℃ 左右，不烫口最舒服。",
+            "配一小把坚果（10g）补好脂肪。"],
+     notes:["7 分钟是溏心，10 分钟是全熟","豆浆一定要无糖，含糖款多 80 kcal","早餐蛋白质 15g 以上，上午不容易饿"]},
+    {id:"l03",n:"希腊酸奶莓果碗",e:"🫐",kcal:200,p:18,c:20,f:5,full:"饱腹感 ★★★☆☆",meal:"早餐 / 加餐",
+     steps:["无糖希腊酸奶 150g 打底。",
+            "铺蓝莓、草莓各 50g，撒 10g 燕麦脆。",
+            "淋 3g 蜂蜜，别多。"],
+     notes:["认准「希腊酸奶」而不是「风味酸奶」，后者糖很多","燕麦脆只放 10g，多了热量翻倍","运动后 30 分钟内吃，蛋白吸收最好"]},
+    {id:"l04",n:"清蒸鲈鱼",e:"🐟",kcal:200,p:30,c:2,f:8,full:"饱腹感 ★★★★☆",meal:"正餐 · 高蛋白",
+     steps:["鲈鱼 400g 处理干净，两面划刀，姜片葱段塞鱼腹。",
+            "水开后大火蒸 8 分钟，关火焖 2 分钟。",
+            "倒掉腥水，铺葱丝，淋 1 勺蒸鱼豉油，浇 5ml 热油。"],
+     notes:["鱼肉是减脂期最优质的蛋白来源之一，脂肪极低","蒸鱼豉油有盐，别再额外加盐","一条 400g 的鱼，两个人分刚好"]},
+    {id:"l05",n:"虾仁西兰花",e:"🍤",kcal:210,p:28,c:9,f:7,full:"饱腹感 ★★★★☆",meal:"正餐 · 快手",
+     steps:["虾仁 150g 去虾线，加盐、白胡椒、淀粉腌 5 分钟。",
+            "西兰花 200g 焯水 60 秒过凉。",
+            "少油下蒜末，虾仁炒 1 分钟变色，下西兰花翻炒 30 秒，加盐出锅。"],
+     notes:["虾仁高蛋白低脂，150g 只有约 150 kcal","西兰花焯水别超过 1 分钟","油控制在 8ml 以内"]},
+    {id:"l06",n:"番茄豆腐汤",e:"🍅",kcal:120,p:12,c:10,f:4,full:"饱腹感 ★★★☆☆",meal:"正餐 · 汤品 / 加餐",
+     steps:["番茄 1 个切块，嫩豆腐 200g 切小块。",
+            "少油炒番茄出沙，加 500ml 水烧开。",
+            "下豆腐煮 3 分钟，加盐、白胡椒，撒葱花。"],
+     notes:["一整锅只有 120 kcal，饿了可以放心喝","豆腐选嫩的，口感好","想更饱加一个蛋花，+70 kcal / 6g 蛋白"]},
+    {id:"l07",n:"燕麦牛奶碗",e:"🥣",kcal:280,p:14,c:40,f:7,full:"饱腹感 ★★★★★",meal:"早餐 · 慢碳水",
+     steps:["即食燕麦 40g + 热牛奶 250ml，泡 3 分钟。",
+            "加半根香蕉切片、5g 奇亚籽。",
+            "撒一点肉桂粉提味，不加糖。"],
+     notes:["燕麦是慢碳水，血糖上升平缓，上午不容易饿","牛奶选低脂，能省 60 kcal","别买「水果燕麦片」，糖分很高"]},
+    {id:"l08",n:"荞麦鸡丝面",e:"🍜",kcal:330,p:30,c:38,f:6,full:"饱腹感 ★★★★☆",meal:"正餐 · 午餐",
+     steps:["荞麦面 80g 煮 4 分钟，过冷水。",
+            "鸡胸 120g 煮熟撕丝。",
+            "生抽 1 勺 + 醋 1 勺 + 蒜末 + 少许辣椒油（3g）拌匀。"],
+     notes:["荞麦面的升糖指数比白面条低","鸡丝手撕比刀切更挂汁","辣椒油 3g 只有 27 kcal，别怕"]},
+    {id:"l09",n:"魔芋丝拌菜",e:"🥢",kcal:80,p:4,c:12,f:2,full:"饱腹感 ★★★☆☆",meal:"加餐 / 解馋",
+     steps:["魔芋丝 200g 焯水 2 分钟去碱味，过凉。",
+            "黄瓜丝、胡萝卜丝各 50g。",
+            "生抽、醋、蒜末、少许代糖和辣椒油拌匀。"],
+     notes:["魔芋几乎零热量，但营养也少，别当正餐","一定焯水，否则有碱味","当「想吃宵夜」的替代品很好用"]},
+    {id:"l10",n:"空气炸锅去皮鸡腿",e:"🍗",kcal:260,p:32,c:2,f:12,full:"饱腹感 ★★★★☆",meal:"正餐 · 主菜",
+     steps:["鸡腿 2 只去皮，用盐、黑胡椒、蒜粉、少许生抽腌 20 分钟。",
+            "空气炸锅 200℃ 烤 18 分钟，中途翻面。",
+            "静置 3 分钟再切开，肉汁不流失。"],
+     notes:["去皮能减掉约 80 kcal 脂肪","鸡腿比鸡胸嫩，更容易坚持","别刷蜂蜜，糖在高温下会焦"]},
+    {id:"l11",n:"蛋白粉香蕉奶昔",e:"🥤",kcal:250,p:28,c:26,f:4,full:"饱腹感 ★★★☆☆",meal:"练后 30 分钟",
+     steps:["香蕉半根 + 牛奶 200ml + 蛋白粉 1 勺（25g）。",
+            "加 4 块冰，搅打 40 秒。",
+            "立刻喝，别放。"],
+     notes:["练后 30 分钟内补充，肌肉合成效率最高","用冷冻香蕉口感像奶昔","别额外加糖或炼乳"]},
+    {id:"l12",n:"牛肉蔬菜卷",e:"🌯",kcal:300,p:26,c:26,f:9,full:"饱腹感 ★★★★☆",meal:"正餐 · 便当",
+     steps:["牛里脊 100g 切条，用生抽、黑胡椒、淀粉腌 10 分钟，少油快炒 2 分钟。",
+            "全麦饼 1 张，铺生菜、彩椒丝、牛肉条。",
+            "卷紧，对半切。"],
+     notes:["全麦饼比白饼纤维高，饱腹感更强","酱料用酸奶 + 芥末代替沙拉酱","带饭友好，冷了也好吃"]},
+    {id:"l13",n:"白灼菜心",e:"🥬",kcal:70,p:4,c:8,f:2,full:"饱腹感 ★★☆☆☆",meal:"配菜",
+     steps:["菜心 300g 洗净。",
+            "水开加盐和几滴油，菜心焯 45 秒捞出。",
+            "淋 1 勺蒸鱼豉油 + 2ml 香油。"],
+     notes:["一个人吃 300g 蔬菜才算够","焯水加油，颜色翠绿","几乎零负担，可以每餐都配"]},
+    {id:"l14",n:"豆腐蔬菜锅",e:"🍲",kcal:250,p:20,c:16,f:11,full:"饱腹感 ★★★★★",meal:"正餐 · 晚餐",
+     steps:["嫩豆腐 200g、香菇 3 朵、白菜 150g、金针菇 100g 铺进小锅。",
+            "加 400ml 昆布或鸡高汤，煮 6 分钟。",
+            "加盐、白胡椒，滴几滴香油。"],
+     notes:["一整锅 250 kcal，体积大、饱腹感强","汤底别用浓汤宝，钠太高","冷天吃这个最舒服"]},
+    {id:"l15",n:"减脂版番茄鸡蛋面",e:"🍝",kcal:350,p:22,c:42,f:10,full:"饱腹感 ★★★★☆",meal:"正餐 · 午餐",
+     steps:["荞麦面 70g 煮熟。",
+            "番茄 1 个炒出沙，加 400ml 水烧开。",
+            "淋入 1 个蛋的蛋液，加盐，浇在面上。"],
+     notes:["面换荞麦、油减到 5ml，一碗省 200 kcal","番茄炒出沙就不用放味精","想加蔬菜最后 1 分钟下菠菜"]},
+    {id:"l16",n:"蒸南瓜 + 鸡蛋",e:"🎃",kcal:220,p:14,c:28,f:6,full:"饱腹感 ★★★★☆",meal:"早餐 / 加班餐",
+     steps:["南瓜 200g 切块，鸡蛋 2 个。",
+            "一起上锅蒸 12 分钟。",
+            "南瓜压成泥，鸡蛋剥壳，撒黑胡椒。"],
+     notes:["南瓜是低 GI 碳水，甜但升糖慢","蒸比煮更能保留甜味","早餐吃这个到中午都不慌"]}
+  ]
+};
+
+/* =========================================================
+   ③ 文案配置
+   ========================================================= */
+const MODES = {
+  cook:  {label:"自主烹饪",icon:"🍳",eyebrow:"自主烹饪 · COOK IT YOURSELF",title:'今天，<em>做什么菜</em>',
+          sub:"心里默念一句「今天做什么」，翻开答案之书。食材、做法、热量、注意事项都给你写清楚。",quote:"「治大国若烹小鲜。」"},
+  campus:{label:"一键跟随",icon:"🎒",eyebrow:"一键跟随 · FOLLOW ALONG",title:'今天，<em>吃哪一口</em>',
+          sub:"食堂、小吃街、外卖、也能下馆子。不想思考的时候，直接照抄。",quote:"「民以食为天。」"},
+  local: {label:"尝尝特色",icon:"🏮",eyebrow:"尝尝特色 · LOCAL TASTE",title:'今天，<em>吃点特色</em>',
+          sub:"人在外地、或者想找一家馆子。先选城市，再翻书，店名、招牌、人均都给你。",quote:"「四方食事，不过一碗人间烟火。」"},
+  light: {label:"我少吃点",icon:"🥗",eyebrow:"我少吃点 · LIGHT & FIT",title:'今天，<em>吃得轻一点</em>',
+          sub:"减脂、健身专用。热量、蛋白质、碳水、脂肪全部标清，吃饱也能瘦。",quote:"「饮食有节，起居有常。」"}
+};
+
+/* =========================================================
+   ④ 后端适配层（Supabase 已配置走云端，否则走本机）
+   ========================================================= */
+let sb = null;
+const LS_REVIEWS = "cookbook.reviews.v1";
+
+async function initBackend(){
+  if(!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey) return false;
+  try{
+    await new Promise((res,rej)=>{
+      const s=document.createElement("script");
+      s.src="https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js";
+      s.onload=res; s.onerror=rej; document.head.appendChild(s);
+    });
+    sb = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+    return true;
+  }catch(e){ console.warn("Supabase 加载失败，回落本机存储", e); return false; }
+}
+
+function localReviews(){ try{ return JSON.parse(localStorage.getItem(LS_REVIEWS)||"[]"); }catch(e){ return []; } }
+function saveLocalReviews(list){ try{ localStorage.setItem(LS_REVIEWS, JSON.stringify(list.slice(-400))); }catch(e){} }
+
+async function listReviews(type,id){
+  if(sb){
+    const {data,error} = await sb.from("reviews").select("*")
+      .eq("target_type",type).eq("target_id",id)
+      .order("created_at",{ascending:false}).limit(60);
+    if(!error) return data||[];
+    console.warn("读取评论失败",error);
+  }
+  return localReviews().filter(r=>r.target_type===type && r.target_id===id).reverse();
+}
+
+async function addReview(rec){
+  if(sb){
+    let image_url = null;
+    if(rec.image_data){
+      try{
+        const blob = await (await fetch(rec.image_data)).blob();
+        const path = `${rec.target_type}/${rec.target_id}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;
+        const up = await sb.storage.from("review-images").upload(path, blob, {contentType:"image/jpeg"});
+        if(!up.error){
+          const {data} = sb.storage.from("review-images").getPublicUrl(path);
+          image_url = data.publicUrl;
+        }
+      }catch(e){ console.warn("图片上传失败",e); }
+    }
+    const {data,error} = await sb.from("reviews").insert([{
+      target_type:rec.target_type, target_id:rec.target_id,
+      author:rec.author, rating:rec.rating, content:rec.content, image_url
+    }]).select();
+    if(!error && data && data[0]) return data[0];
+    console.warn("写入失败，回落本机",error);
+  }
+  const list = localReviews();
+  const item = {...rec, id:"local-"+Date.now(), created_at:new Date().toISOString(), image_url:rec.image_data||null};
+  delete item.image_data;
+  list.push(item); saveLocalReviews(list);
+  return item;
+}
+
+/* =========================================================
+   ⑤ 状态与工具
+   ========================================================= */
+const $ = s=>document.querySelector(s);
+const state = { mode:"cook", city:"郑州", current:null, seen:{}, animating:false, rating:5, imageData:null };
+
+const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const wait = ms=>new Promise(r=>setTimeout(r,ms));
+function seenKey(){ return state.mode==="local" ? "local:"+state.city : state.mode; }
+function pool(){ return state.mode==="local" ? (DATA.local[state.city]||[]) : DATA[state.mode]; }
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),1900); }
+
+/* =========================================================
+   ⑥ 界面渲染
+   ========================================================= */
+function renderCities(){
+  $("#citybar").innerHTML = CITIES.map(c=>
+    `<button class="city ${c===state.city?"on":""}" data-city="${esc(c)}">${esc(c)}</button>`
+  ).join("");
+  $("#citybar").querySelectorAll(".city").forEach(b=>b.onclick=()=>{
+    if(b.dataset.city===state.city) return;
+    state.city = b.dataset.city; state.current=null;
+    renderCities(); showCover();
+    toast("已切换到 "+state.city+" · 推荐当地值得吃的");
+  });
+}
+
+function renderModeChrome(){
+  const m = MODES[state.mode];
+  document.body.dataset.mode = state.mode;
+  $("#modeLabel").textContent = m.label;
+  $("#eyebrow").textContent = m.eyebrow;
+  $("#pageTitle").innerHTML = m.title;
+  $("#pageSub").textContent = m.sub;
+  $("#coverQuote").textContent = m.quote;
+  $("#coverHint").textContent = state.mode==="local" ? `在 ${state.city}，轻触光球` : "轻触光球，答案自现";
+  document.querySelectorAll(".mode-item").forEach(el=>el.classList.toggle("on", el.dataset.mode===state.mode));
+  const accent = {cook:"#e0a35c",campus:"#6fb3a0",local:"#d4785f",light:"#8fb36f"}[state.mode];
+  document.documentElement.style.setProperty("--accent", accent);
+  document.documentElement.style.setProperty("--accent-soft", accent+"24");
+}
+
+function showCover(){
+  if(!state.current){
+    $("#cover").style.display="flex";
+    $("#result").style.display="none";
+    $("#resultActions").style.display="none";
+  }
+  renderSeen();
+}
+
+function renderSeen(){
+  const seen = state.seen[seenKey()]||[];
+  const p = pool();
+  if(!seen.length){ $("#seenBox").style.display="none"; return; }
+  $("#seenBox").style.display="block";
+  $("#seenList").innerHTML = seen.map(id=>{
+    const it = p.find(x=>x.id===id);
+    return it ? `<span class="s">${esc(it.n)}</span>` : "";
+  }).join("");
+}
+
+function emojiFor(it){
+  if(it.e) return it.e;
+  if(state.mode==="local"){
+    const t=(it.n+" "+it.sign.join(" "));
+    if(/堡/.test(t)) return "🍔";
+    if(/蛋挞|饼|包/.test(t)) return "🥮";
+    if(/面|粉|粿条/.test(t)) return "🍜";
+    if(/火锅|锅|涮/.test(t)) return "🍲";
+    if(/奶茶|茶|咖啡/.test(t)) return "🧋";
+    if(/肠粉|小笼|点心|早茶/.test(t)) return "🥟";
+    if(/串|烧烤|烤肉/.test(t)) return "🍢";
+    if(/凉皮|夹馍|馍/.test(t)) return "🫓";
+    return "🏮";
+  }
+  return "🍽";
+}
+
+function metaChips(it){
+  if(state.mode==="cook") return [["⏱",it.time],["🔥",it.kcal+" kcal"],["🎚",it.lvl],["👥",it.serv]];
+  if(state.mode==="campus") return [["💰",it.price],["⏳",it.wait],["🔥",it.kcal],["📍",it.where]];
+  if(state.mode==="local") return [["💰",it.price],["📍",it.area],["🍽","招牌 "+it.sign.length+" 道"]];
+  return [["🔥",it.kcal+" kcal"],["🥩","蛋白 "+it.p+"g"],["🍚","碳水 "+it.c+"g"],["🥑","脂肪 "+it.f+"g"]];
+}
+
+function pickNext(){
+  const p = pool(), key = seenKey();
+  const seen = state.seen[key] || (state.seen[key]=[]);
+  const rest = p.filter(x=>!seen.includes(x.id));
+  if(!rest.length) return null; // 严格不重复：翻完就停，等用户主动清空
+  const item = rest[Math.floor(Math.random()*rest.length)];
+  state.seen[key].push(item.id);
+  return item;
+}
+
+async function draw(trigger){
+  if(state.animating) return;
+  state.animating = true;
+  const book = $("#book");
+  if(state.current || trigger===true){
+    book.classList.add("flip-out");
+    await wait(230);
+    book.classList.remove("flip-out");
+  }
+  const item = pickNext();
+  if(!item){
+    state.animating = false;
+    toast(`这 ${pool().length} 道已经全部翻过了，点「清空记录」再来一轮`);
+    return;
+  }
+  state.current = item;
+  $("#cover").style.display="none";
+  $("#result").style.display="flex";
+
+  const chips = metaChips(item).map(([ic,v])=>`<span class="chip">${esc(ic)} ${esc(v)}</span>`).join("");
+  let title, sub;
+  if(state.mode==="local"){ title = item.n; sub = item.tag; }
+  else if(state.mode==="campus"){ title = item.n; sub = "在「" + item.where + "」吃，一顿饭的时间就能解决"; }
+  else { title = item.n; sub = item.t; }
+
+  $("#result").innerHTML = `
+    <div class="emo">${emojiFor(item)}</div>
+    <h2 class="nm">${esc(title)}</h2>
+    <div class="tg">${esc(sub)}</div>
+    <div class="chips">${chips}</div>
+    ${state.mode==="local"?`<div class="chips">${item.sign.map(s=>`<span class="chip hot">${esc(s)}</span>`).join("")}</div>`:""}
+  `;
+  $("#resultActions").style.display="flex";
+  book.classList.add("flip-in");
+  setTimeout(()=>book.classList.remove("flip-in"),560);
+  renderSeen();
+  state.animating = false;
+}
+
+/* =========================================================
+   ⑦ 详情渲染
+   ========================================================= */
+function section(title, inner){ return `<div class="sec"><h3>${title}</h3>${inner}</div>`; }
+
+function buildBody(){
+  const it = state.current, m = state.mode;
+  let html = "";
+
+  if(m==="cook"){
+    html += section("overview", `<div class="kv">
+      <div class="c"><b>${esc(it.time)}</b><span>用 时</span></div>
+      <div class="c"><b>${esc(it.kcal)}</b><span>每份千卡</span></div>
+      <div class="c"><b>${esc(it.lvl)}</b><span>难 度</span></div>
+      <div class="c"><b>${esc(it.serv)}</b><span>份 量</span></div>
+    </div>`);
+    html += section("ingredients · 食材清单", `<div class="ings">${it.ing.map(([n,a])=>
+      `<div class="ing"><span>${esc(n)}</span><span>${esc(a)}</span></div>`).join("")}</div>`);
+    html += section("steps · 做法", `<ol class="steps">${it.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`);
+    html += section("calories · 热量说明", `<div class="txt">${esc(it.kn)}</div>`);
+    html += section("notes · 注意事项", `<ul class="notes">${it.notes.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`);
+  }
+  if(m==="campus"){
+    html += section("overview", `<div class="kv">
+      <div class="c"><b>${esc(it.price)}</b><span>人 均</span></div>
+      <div class="c"><b>${esc(it.wait)}</b><span>等 待</span></div>
+      <div class="c"><b>${esc(it.kcal)}</b><span>热 量</span></div>
+    </div>`);
+    html += section("where · 在哪吃", `<div class="txt">${esc(it.where)}</div>`);
+    html += section("order · 怎么点", `<ul class="notes">${it.order.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`);
+    html += section("tips · 小提醒", `<ul class="notes">${it.notes.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`);
+  }
+  if(m==="local"){
+    html += section("overview", `<div class="kv">
+      <div class="c"><b>${esc(it.price)}</b><span>人 均</span></div>
+      <div class="c"><b>${esc(it.area)}</b><span>片 区</span></div>
+      <div class="c"><b>${esc(state.city)}</b><span>城 市</span></div>
+    </div>`);
+    html += section("signature · 招牌", `<div class="tagrow">${it.sign.map(s=>`<span class="chip hot">${esc(s)}</span>`).join("")}</div>`);
+    html += section("why · 为什么推荐", `<div class="txt">${esc(it.tag)}</div>`);
+    html += section("tips · 到店提醒", `<ul class="notes">${it.notes.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`);
+  }
+  if(m==="light"){
+    html += section("overview", `<div class="kv">
+      <div class="c"><b>${esc(it.kcal)}</b><span>千 卡</span></div>
+      <div class="c"><b>${esc(it.p)}g</b><span>蛋 白</span></div>
+      <div class="c"><b>${esc(it.c)}g</b><span>碳 水</span></div>
+      <div class="c"><b>${esc(it.f)}g</b><span>脂 肪</span></div>
+    </div>`);
+    html += section("meta · 属性", `<div class="kv">
+      <div class="c"><b>${esc(it.full)}</b><span>饱 腹 感</span></div>
+      <div class="c"><b>${esc(it.meal)}</b><span>适 合</span></div>
+    </div>`);
+    html += section("steps · 怎么做", `<ol class="steps">${it.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`);
+    html += section("notes · 减脂提醒", `<ul class="notes">${it.notes.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`);
+  }
+  return html;
+}
+
+function reviewTargetType(){ return state.mode; }
+
+function revItemHTML(r){
+  const stars = r.rating ? "★".repeat(r.rating)+"☆".repeat(5-r.rating) : "";
+  const img = r.image_url ? `<img src="${esc(r.image_url)}" alt="点评图片" loading="lazy">` : "";
+  const t = r.created_at ? new Date(r.created_at).toLocaleDateString("zh-CN") : "";
+  return `<div class="rev">
+    <div class="top"><span class="who">${esc(r.author||"匿名吃货")}</span><span>${esc(t)}</span><span class="st">${stars}</span></div>
+    <p>${esc(r.content)}</p>${img}
+  </div>`;
+}
+
+function formHTML(){
+  const isPlace = state.mode==="local";
+  return `<div class="rev-form">
+    <div class="row">
+      <input type="text" id="rvName" placeholder="你的昵称（可留空）" maxlength="18" style="flex:1;min-width:140px">
+      ${isPlace?`<div class="stars" id="rvStars">${[1,2,3,4,5].map(i=>`<button data-v="${i}" class="${i<=5?"on":""}">★</button>`).join("")}</div>`:""}
+    </div>
+    <textarea id="rvText" maxlength="500" placeholder="${isPlace?"说说你吃到的味道、等位时间、值不值这个价…":"写下你做这道菜的心得，比如火候、替换食材…"}"></textarea>
+    ${isPlace?`<div class="row">
+      <label class="upload">📷 上传照片<input type="file" id="rvFile" accept="image/*"></label>
+      <span class="cloud-tip" id="rvFileTip">支持 jpg / png，自动压缩</span>
+    </div><img class="preview" id="rvPreview" alt="预览">`:""}
+    <div class="row"><button class="btn btn-main" id="rvSubmit" style="padding:8px 20px;font-size:13px">发表${isPlace?"点评":"心得"}</button>
+      <span class="cloud-tip" id="cloudTip"></span></div>
+  </div>`;
+}
+
+async function openDetail(){
+  const it = state.current; if(!it) return;
+  $("#sEmo").textContent = emojiFor(it);
+  $("#sName").textContent = it.n;
+  const metaMap = {
+    cook:`${it.time} · ${it.kcal} kcal · ${it.lvl}`,
+    campus:`${it.price} · ${it.where}`,
+    local:`${state.city} · ${it.area} · ${it.price}`,
+    light:`${it.kcal} kcal · 蛋白 ${it.p}g`
+  };
+  $("#sMeta").textContent = metaMap[state.mode];
+
+  const revLabel = state.mode==="local" ? "reviews · 大家的点评" : "reviews · 做过的人怎么说";
+  const revNote = state.mode==="local" ? `<div class="note-box" style="margin-bottom:14px">照片和星级都由去过的人上传，越多人写越接近真实。</div>` : "";
+  $("#sBody").innerHTML = buildBody() + section(revLabel, revNote + formHTML()+`<div class="rev-list" id="revList"><div class="empty">正在加载…</div></div>`);
+
+  $("#mask").classList.add("on"); $("#sheet").classList.add("on");
+  document.body.style.overflow="hidden";
+
+  bindForm();
+  const list = await listReviews(reviewTargetType(), it.id);
+  const box = $("#revList");
+  if(box){
+    box.innerHTML = list.length ? list.map(revItemHTML).join("")
+      : `<div class="empty">${state.mode==="local"?"还没有人点评，来当第一个":"还没有心得，来说两句"}</div>`;
+  }
+  $("#cloudTip").textContent = sb ? "已连接云端，所有人可见" : "当前仅保存在本机浏览器，接入 Supabase 后自动同步";
+}
+
+function bindForm(){
+  const stars = $("#rvStars");
+  if(stars){
+    stars.querySelectorAll("button").forEach(b=>{
+      b.onclick=()=>{
+        state.rating = +b.dataset.v;
+        stars.querySelectorAll("button").forEach(x=>x.classList.toggle("on", +x.dataset.v<=state.rating));
+      };
+    });
+  }
+  const file = $("#rvFile");
+  if(file){
+    file.onchange = async ()=>{
+      const f = file.files[0]; if(!f) return;
+      const dataUrl = await compress(f);
+      state.imageData = dataUrl;
+      const pv = $("#rvPreview");
+      pv.src = dataUrl; pv.style.display="block";
+      $("#rvFileTip").textContent = "已上传 1 张（已压缩）";
+    };
+  }
+  $("#rvSubmit").onclick = async ()=>{
+    const content = $("#rvText").value.trim();
+    if(content.length<2){ toast("再多写几个字吧"); return; }
+    const btn = $("#rvSubmit"); btn.disabled = true; btn.textContent = "发表中…";
+    const rec = {
+      target_type: reviewTargetType(),
+      target_id: state.current.id,
+      author: ($("#rvName").value.trim()||"匿名吃货"),
+      rating: state.mode==="local" ? state.rating : null,
+      content,
+      image_data: state.mode==="local" ? state.imageData : null
+    };
+    try{
+      await addReview(rec);
+      toast(state.mode==="local"?"点评已发布，谢谢你的分享":"心得已发布");
+      state.imageData=null;
+      const list = await listReviews(reviewTargetType(), state.current.id);
+      $("#revList").innerHTML = list.length ? list.map(revItemHTML).join("") : `<div class="empty">还没有内容</div>`;
+      $("#rvText").value="";
+      const pv=$("#rvPreview"); if(pv){ pv.style.display="none"; pv.src=""; }
+      if($("#rvFileTip")) $("#rvFileTip").textContent="支持 jpg / png，自动压缩";
+    }catch(e){ toast("发布失败，请稍后再试"); }
+    btn.disabled=false; btn.textContent = state.mode==="local"?"发表点评":"发表心得";
+  };
+}
+
+function compress(file){
+  return new Promise(res=>{
+    const img = new Image(), fr = new FileReader();
+    fr.onload = ()=>{ img.src = fr.result; };
+    img.onload = ()=>{
+      const max = 900, scale = Math.min(1, max/Math.max(img.width,img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width*scale); c.height = Math.round(img.height*scale);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      res(c.toDataURL("image/jpeg",0.72));
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+function closeDetail(){
+  $("#mask").classList.remove("on"); $("#sheet").classList.remove("on");
+  document.body.style.overflow="";
+}
+
+/* =========================================================
+   ⑧ 事件绑定
+   ========================================================= */
+$("#modeBtn").onclick = e=>{
+  e.stopPropagation();
+  const p = $("#modePanel"), open = p.classList.toggle("open");
+  $("#modeBtn").setAttribute("aria-expanded", open?"true":"false");
+};
+document.querySelectorAll(".mode-item").forEach(el=>{
+  el.onclick = ()=>{
+    const m = el.dataset.mode;
+    $("#modePanel").classList.remove("open");
+    $("#modeBtn").setAttribute("aria-expanded","false");
+    if(m===state.mode) return;
+    state.mode = m; state.current = null;
+    renderModeChrome(); renderCities(); showCover();
+    $("#result").innerHTML=""; $("#resultActions").style.display="none";
+    $("#cover").style.display="flex";
+    toast("已切换到「"+MODES[m].label+"」");
+  };
+});
+document.addEventListener("click", e=>{
+  if(!e.target.closest("#modePanel") && !e.target.closest("#modeBtn")){
+    $("#modePanel").classList.remove("open");
+    $("#modeBtn").setAttribute("aria-expanded","false");
+  }
+});
+$("#orb").onclick = ()=>draw(true);
+$("#detailBtn").onclick = openDetail;
+$("#sClose").onclick = closeDetail;
+$("#mask").onclick = closeDetail;
+$("#againBtn").onclick = ()=>draw(true);
+$("#resetBtn").onclick = ()=>{
+  state.seen[seenKey()] = []; state.current = null;
+  $("#cover").style.display="flex"; $("#result").style.display="none"; $("#resultActions").style.display="none";
+  renderSeen(); toast("记录已清空");
+};
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape" && $("#sheet").classList.contains("on")) closeDetail();
+  if((e.key===" "||e.key==="Enter") && !$("#sheet").classList.contains("on") && document.activeElement.tagName!=="TEXTAREA" && document.activeElement.tagName!=="INPUT"){
+    e.preventDefault(); draw(true);
+  }
+});
+
+/* =========================================================
+   ⑨ 启动
+   ========================================================= */
+(async function boot(){
+  renderModeChrome(); renderCities(); showCover();
+  const ok = await initBackend();
+  document.querySelector(".foot").textContent = ok
+    ? "随机推荐 · Supabase 已连接 · 数据示例"
+    : "随机推荐 · 本地模式（未接入 Supabase） · 数据示例";
+})();
+</script>
+</body>
+</html>
