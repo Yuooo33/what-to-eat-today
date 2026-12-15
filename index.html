@@ -664,129 +664,205 @@ const EXTRA_LOCAL = {
 /* 按拼音首字母排序，方便下拉选择 */
 const CITIES = Object.keys(CITY_META).sort((a,b)=>CITY_META[a].py.localeCompare(CITY_META[b].py));
 
-/* 各城市的地标剪影（内联 SVG，随主题色着色） */
+/* ===== 地标插画：体块 + 窗格 + 线稿三层结构 ===== */
+const _grid=(x,y,c,r,w,h,gx,gy)=>{let s="";for(let i=0;i<c;i++)for(let j=0;j<r;j++)s+=`<rect x="${x+i*(w+gx)}" y="${y+j*(h+gy)}" width="${w}" height="${h}"/>`;return s};
+const _hlines=(x1,x2,y0,step,n)=>{let s="";for(let i=0;i<n;i++)s+=`M${x1} ${y0+i*step}H${x2}`;return s};
+const _vlines=(x0,x1,y1,y2,step)=>{let s="";for(let x=x0;x<=x1;x+=step)s+=`M${x} ${y1}V${y2}`;return s};
+const _line=(d,o=.3,w=3)=>`<g fill="none" stroke="currentColor" stroke-width="${w}" opacity="${o}"><path d="${d}"/></g>`;
+
 const CITY_SCENES = {
-  "澳门":`<g fill="currentColor">
-    <rect x="470" y="404" width="500" height="70" opacity=".16"/>
-    <rect x="512" y="396" width="416" height="7" opacity=".34"/>
-    <rect x="534" y="380" width="372" height="7" opacity=".4"/>
-    <rect x="556" y="364" width="328" height="7" opacity=".46"/>
+  "澳门":()=>`<g fill="currentColor">
+    <rect x="470" y="404" width="500" height="70" opacity=".14"/>
+    <rect x="500" y="396" width="440" height="8" opacity=".26"/>
+    <rect x="524" y="380" width="392" height="8" opacity=".32"/>
+    <rect x="548" y="364" width="344" height="8" opacity=".38"/>
+    <path d="M372 364 L372 324 L462 302 L552 324 L552 364 Z" opacity=".42"/>
+    <path d="M888 364 L888 330 L968 310 L1048 330 L1048 364 Z" opacity=".38"/>
+    <path d="M300 364 L300 336 L352 322 L404 336 L404 364 Z" opacity=".26"/>
     <rect x="600" y="248" width="240" height="116"/>
     <rect x="622" y="198" width="196" height="50"/>
     <path d="M646 198 L720 150 L794 198 Z"/>
-    <rect x="714" y="116" width="12" height="36"/>
-    <rect x="700" y="126" width="40" height="9"/>
-    <path d="M372 364 L372 324 L462 302 L552 324 L552 364 Z" opacity=".5"/>
-    <path d="M888 364 L888 330 L968 310 L1048 330 L1048 364 Z" opacity=".44"/>
+    <rect x="596" y="240" width="248" height="9" opacity=".8"/>
+    <rect x="618" y="190" width="204" height="8" opacity=".75"/>
+    <rect x="714" y="112" width="12" height="40"/>
+    <rect x="700" y="124" width="40" height="9"/>
   </g>
-  <g class="hole" opacity=".5">
+  <g class="hole" opacity=".4">
     <rect x="640" y="284" width="52" height="80" rx="26"/>
     <rect x="748" y="284" width="52" height="80" rx="26"/>
     <rect x="704" y="214" width="32" height="34" rx="14"/>
     <circle cx="720" cy="184" r="9"/>
-  </g>`,
+    ${_grid(618,258,4,2,11,15,22,24)}
+    ${_grid(636,212,3,1,9,13,28,0)}
+    ${_grid(392,318,1,2,10,10,0,12)}
+    ${_grid(916,322,2,2,9,9,16,10)}
+  </g>
+  ${_line(_vlines(606,834,252,360,32)+_hlines(604,836,286,44,2)+`M600 264H840`,.22,2)}`,
 
-  "郑州":`<g fill="currentColor">
-    <rect x="260" y="430" width="920" height="44" opacity=".14"/>
+  "郑州":()=>`<g fill="currentColor">
+    <rect x="260" y="430" width="920" height="44" opacity=".12"/>
+    <path d="M150 474 L150 404 L232 404 L232 474 Z" opacity=".26"/>
+    <path d="M960 474 L960 390 L1042 390 L1042 474 Z" opacity=".24"/>
+    <path d="M1080 474 L1080 420 L1156 420 L1156 474 Z" opacity=".18"/>
+    <path d="M120 474 L120 430 L196 430 L196 474 Z" opacity=".16"/>
+    <rect x="560" y="436" width="330" height="38" opacity=".44"/>
     <path d="M648 474 L648 306 C648 252 664 220 686 202 C708 220 724 252 724 306 L724 474 Z"/>
     <path d="M772 474 L772 334 C772 292 786 266 804 252 C822 266 836 292 836 334 L836 474 Z" opacity=".86"/>
-    <rect x="560" y="436" width="330" height="38" opacity=".5"/>
-    <path d="M150 474 L150 404 L232 404 L232 474 Z" opacity=".3"/>
-    <path d="M960 474 L960 390 L1042 390 L1042 474 Z" opacity=".26"/>
-    <path d="M1080 474 L1080 420 L1156 420 L1156 474 Z" opacity=".2"/>
-    <path d="M120 474 L120 430 L196 430 L196 474 Z" opacity=".18"/>
+    <rect x="640" y="290" width="92" height="10" opacity=".7"/>
+    <rect x="766" y="330" width="74" height="9" opacity=".7"/>
   </g>
-  <g class="holest" stroke="currentColor" opacity=".5" stroke-width="3">
+  <g class="holest" stroke="currentColor" opacity=".42" stroke-width="3">
     <path d="M656 306h60M656 330h60M656 354h60M656 378h60M656 402h60M656 426h60M656 450h60"/>
     <path d="M780 350h48M780 374h48M780 398h48M780 422h48M780 446h48"/>
-  </g>`,
+  </g>
+  <g class="hole" opacity=".34">
+    ${_grid(160,412,3,2,12,12,22,18)}
+    ${_grid(970,398,2,3,12,12,24,16)}
+    ${_grid(1090,428,2,2,11,11,22,16)}
+    ${_grid(574,444,7,1,18,10,28,0)}
+  </g>
+  ${_line(`M648 474V306M724 474V306M772 474V334M836 474V334`,.18,2)}`,
 
-  "香港":`<g fill="currentColor">
-    <rect x="0" y="458" width="1440" height="62" opacity=".12"/>
-    <path d="M96 458 L96 372 L168 372 L168 458 Z" opacity=".24"/>
-    <path d="M196 458 L196 336 L252 336 L252 458 Z" opacity=".3"/>
-    <path d="M282 458 L282 386 L352 386 L352 458 Z" opacity=".26"/>
-    <path d="M600 458 L600 252 L640 192 L680 252 L680 458 Z" opacity=".82"/>
-    <path d="M664 250 L706 312 L706 458 L664 458 Z" opacity=".5"/>
+  "香港":()=>`<g fill="currentColor">
+    <rect x="0" y="458" width="1440" height="62" opacity=".1"/>
+    <path d="M96 458 L96 372 L168 372 L168 458 Z" opacity=".2"/>
+    <path d="M196 458 L196 336 L252 336 L252 458 Z" opacity=".26"/>
+    <path d="M282 458 L282 386 L352 386 L352 458 Z" opacity=".22"/>
+    <path d="M470 458 L470 300 L530 300 L530 458 Z" opacity=".42"/>
+    <path d="M600 458 L600 252 L640 192 L680 252 L680 458 Z" opacity=".7"/>
+    <path d="M664 250 L706 312 L706 458 L664 458 Z" opacity=".44"/>
     <path d="M740 458 L740 224 L792 190 L844 224 L844 458 Z"/>
-    <path d="M470 458 L470 300 L530 300 L530 458 Z" opacity=".55"/>
-    <path d="M880 458 L880 340 L940 340 L940 458 Z" opacity=".4"/>
-    <path d="M968 458 L968 276 L1014 276 L1014 458 Z" opacity=".5"/>
-    <path d="M1060 458 L1060 356 L1130 356 L1130 458 Z" opacity=".3"/>
-    <path d="M300 458 Q332 408 384 458 Z" opacity=".55"/>
-    <path d="M520 450 L556 428 L648 428 L684 450 Z" opacity=".62"/>
-    <rect x="556" y="420" width="128" height="8" opacity=".5"/>
+    <path d="M880 458 L880 340 L940 340 L940 458 Z" opacity=".34"/>
+    <path d="M968 458 L968 276 L1014 276 L1014 458 Z" opacity=".44"/>
+    <path d="M1060 458 L1060 356 L1130 356 L1130 458 Z" opacity=".26"/>
+    <path d="M300 458 Q332 408 384 458 Z" opacity=".45"/>
+    <path d="M520 450 L556 428 L648 428 L684 450 Z" opacity=".55"/>
+    <rect x="556" y="420" width="128" height="8" opacity=".45"/>
+    <rect x="786" y="176" width="8" height="22" opacity=".8"/>
+  </g>
+  <g class="hole" opacity=".4">
+    ${_grid(748,240,2,9,14,16,22,6)}
+    ${_grid(608,268,1,8,14,14,0,10)}
+    ${_grid(478,314,1,7,14,14,0,10)}
+    ${_grid(976,292,1,8,12,14,0,8)}
+    ${_grid(566,432,5,1,14,8,12,0)}
+  </g>
+  ${_line(_hlines(600,680,300,26,5)+_hlines(740,844,290,26,6)+`M96 396H168M196 366H252M282 412H352M880 372H940M1060 388H1130`,.2,2)}
+  <g fill="none" stroke="currentColor" stroke-width="2.5" opacity=".26">
+    <path d="M0 480q40 -7 80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0"/>
+    <path d="M0 496q40 -7 80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0"/>
   </g>`,
 
-  "北京":`<g fill="currentColor">
-    <rect x="0" y="412" width="520" height="62" opacity=".16"/>
-    <rect x="920" y="412" width="520" height="62" opacity=".16"/>
+  "北京":()=>`<g fill="currentColor">
+    <rect x="0" y="412" width="520" height="62" opacity=".14"/>
+    <rect x="920" y="412" width="520" height="62" opacity=".14"/>
     <rect x="520" y="358" width="400" height="112"/>
     <rect x="556" y="314" width="328" height="46"/>
     <path d="M524 314 L602 286 L838 286 L916 314 Z"/>
     <path d="M596 286 L638 264 L802 264 L844 286 Z" opacity=".88"/>
+    <rect x="546" y="306" width="348" height="8" opacity=".8"/>
     <rect x="470" y="330" width="9" height="140"/>
     <rect x="961" y="330" width="9" height="140"/>
     <path d="M450 320 L500 320 L490 334 L460 334 Z" opacity=".8"/>
     <path d="M940 320 L990 320 L980 334 L950 334 Z" opacity=".8"/>
+    <path d="M462 288 L478 288 L474 306 L466 306 Z" opacity=".6"/>
+    <path d="M962 288 L978 288 L974 306 L966 306 Z" opacity=".6"/>
+    <rect x="0" y="412" width="400" height="10" opacity=".22"/>
+    <rect x="1040" y="412" width="400" height="10" opacity=".22"/>
     <rect x="0" y="470" width="1440" height="50" opacity=".1"/>
   </g>
-  <g class="hole" opacity=".52">
+  <g class="hole" opacity=".5">
     <rect x="628" y="408" width="26" height="62" rx="13"/>
     <rect x="668" y="400" width="30" height="70" rx="15"/>
     <rect x="704" y="392" width="34" height="78" rx="17"/>
     <rect x="746" y="400" width="30" height="70" rx="15"/>
     <rect x="788" y="408" width="26" height="62" rx="13"/>
+    ${_grid(636,368,9,1,8,10,34,0)}
+  </g>
+  ${_line(_hlines(520,920,378,18,5)+_hlines(556,884,326,14,3)+`M520 358H920`,.2,2)}
+  <g class="hole" opacity=".55">
+    ${_grid(664,430,2,1,5,5,12,0)}${_grid(756,430,2,1,5,5,12,0)}
   </g>`,
 
-  "成都":`<g fill="currentColor">
+  "成都":()=>`<g fill="currentColor">
     <path d="M714 472 L706 302 L734 302 L726 472 Z"/>
     <circle cx="720" cy="268" r="44"/>
     <circle cx="720" cy="336" r="24" opacity=".85"/>
     <rect x="717" y="148" width="6" height="76"/>
     <rect x="706" y="140" width="28" height="5"/>
     <path d="M654 472 L786 472 L762 438 L678 438 Z" opacity=".45"/>
-    <path d="M170 472 L170 398 L246 398 L246 472 Z" opacity=".26"/>
-    <path d="M286 472 L286 356 L358 356 L358 472 Z" opacity=".2"/>
-    <path d="M900 472 L900 382 L980 382 L980 472 Z" opacity=".24"/>
-    <path d="M1024 472 L1024 412 L1100 412 L1100 472 Z" opacity=".18"/>
-    <g stroke="currentColor" stroke-width="5" opacity=".4" fill="none">
+    <path d="M170 472 L170 398 L246 398 L246 472 Z" opacity=".24"/>
+    <path d="M286 472 L286 356 L358 356 L358 472 Z" opacity=".18"/>
+    <path d="M900 472 L900 382 L980 382 L980 472 Z" opacity=".22"/>
+    <path d="M1024 472 L1024 412 L1100 412 L1100 472 Z" opacity=".16"/>
+    <g stroke="currentColor" stroke-width="5" opacity=".36" fill="none">
       <path d="M1210 472 L1210 320 M1256 472 L1256 300 M1302 472 L1302 340"/>
     </g>
+  </g>
+  <g class="hole" opacity=".4">
+    ${_grid(690,318,3,1,8,8,14,0)}
+    <circle cx="720" cy="250" r="6"/><circle cx="720" cy="286" r="6"/>
+    ${_grid(182,412,3,3,10,10,20,14)}
+    ${_grid(912,396,3,4,10,10,20,12)}
+    ${_grid(1036,426,2,2,10,10,20,14)}
+  </g>
+  ${_line(`M720 302V228M690 340h60M700 268h40`,.2,2)}
+  <g fill="none" stroke="currentColor" stroke-width="4" opacity=".34">
+    <path d="M1190 472 C1196 430 1200 392 1204 360M1222 472 C1230 424 1236 384 1240 348"/>
+    <path d="M1176 400 q22 -14 42 -4M1190 372 q20 -12 38 -4"/>
   </g>`,
 
-  "重庆":`<g fill="currentColor">
-    <rect x="0" y="452" width="1440" height="68" opacity=".12"/>
-    <path d="M420 452 L420 350 L520 350 L520 452 Z" opacity=".3"/>
-    <path d="M540 452 L540 300 L660 300 L660 452 Z" opacity=".26"/>
-    <path d="M960 452 L960 320 L1060 320 L1060 452 Z" opacity=".24"/>
-    <path d="M1080 452 L1080 366 L1170 366 L1170 452 Z" opacity=".2"/>
+  "重庆":()=>`<g fill="currentColor">
+    <rect x="0" y="452" width="1440" height="68" opacity=".1"/>
+    <path d="M420 452 L420 350 L520 350 L520 452 Z" opacity=".26"/>
+    <path d="M540 452 L540 300 L660 300 L660 452 Z" opacity=".22"/>
+    <path d="M960 452 L960 320 L1060 320 L1060 452 Z" opacity=".2"/>
+    <path d="M1080 452 L1080 366 L1170 366 L1170 452 Z" opacity=".16"/>
     <path d="M620 452 L620 240 L700 240 L700 452 Z"/>
     <path d="M760 452 L760 276 L840 276 L840 452 Z" opacity=".9"/>
     <path d="M600 240 L720 198 L840 240 Z" opacity=".9"/>
-    <path class="hole" d="M660 452 L660 400 L680 400 L680 452 Z" opacity=".45"/>
-    <path class="hole" d="M790 452 L790 394 L812 394 L812 452 Z" opacity=".45"/>
-    <g stroke="currentColor" stroke-width="4" opacity=".5" fill="none">
+    <path d="M598 244 L842 244 L842 252 L598 252 Z" opacity=".7"/>
+    <g stroke="currentColor" stroke-width="4" opacity=".44" fill="none">
       <path d="M300 452 L300 380 M334 452 L334 380 M368 452 L368 380"/>
     </g>
-    <rect x="880" y="452" width="360" height="10" opacity=".35"/>
-  </g>`,
+    <rect x="880" y="452" width="360" height="10" opacity=".3"/>
+  </g>
+  <g class="hole" opacity=".42">
+    <path d="M660 452 L660 400 L680 400 L680 452 Z"/>
+    <path d="M790 452 L790 394 L812 394 L812 452 Z"/>
+    ${_grid(632,300,3,4,14,14,10,8)}
+    ${_grid(770,330,3,4,14,14,10,8)}
+    ${_grid(554,320,3,3,12,14,18,12)}
+    ${_grid(976,344,3,3,12,14,14,12)}
+  </g>
+  ${_line(_hlines(620,700,310,34,4)+_hlines(760,840,332,34,3)+_hlines(540,660,360,30,3),.2,2)}
+  <g fill="currentColor"><circle cx="610" cy="262" r="5" opacity=".7"/><circle cx="660" cy="252" r="5" opacity=".7"/><circle cx="780" cy="262" r="5" opacity=".7"/><circle cx="830" cy="270" r="5" opacity=".7"/></g>`,
 
-  "广州":`<g fill="currentColor">
-    <rect x="0" y="462" width="1440" height="58" opacity=".12"/>
+  "广州":()=>`<g fill="currentColor">
+    <rect x="0" y="462" width="1440" height="58" opacity=".1"/>
     <path d="M700 472 C716 396 722 330 720 262 L720 180 L736 180 L736 262 C734 330 740 396 756 472 Z"/>
     <rect x="726" y="128" width="4" height="54"/>
-    <g class="hole" stroke="currentColor" opacity=".45" stroke-width="3">
-      <path d="M710 424h28M712 392h26M714 360h24M716 328h22M717 296h20M718 264h18M718 232h18"/>
-    </g>
-    <path d="M940 472 L940 372 L1040 372 L1040 472 Z" opacity=".28"/>
-    <path d="M400 472 L400 402 L486 402 L486 472 Z" opacity=".24"/>
-    <path d="M1080 472 L1080 418 L1160 418 L1160 472 Z" opacity=".2"/>
-    <path d="M260 462 Q340 424 420 462" stroke="currentColor" stroke-width="7" fill="none" opacity=".4"/>
+    <path d="M940 472 L940 372 L1040 372 L1040 472 Z" opacity=".24"/>
+    <path d="M400 472 L400 402 L486 402 L486 472 Z" opacity=".2"/>
+    <path d="M1080 472 L1080 418 L1160 418 L1160 472 Z" opacity=".16"/>
+    <path d="M260 462 Q340 424 420 462" stroke="currentColor" stroke-width="7" fill="none" opacity=".34"/>
+  </g>
+  <g class="hole" stroke="currentColor" opacity=".4" stroke-width="3">
+    <path d="M710 424h28M712 392h26M714 360h24M716 328h22M717 296h20M718 264h18M718 232h18"/>
+  </g>
+  <g class="hole" opacity=".34">
+    ${_grid(948,386,4,4,14,12,8,8)}
+    ${_grid(412,414,3,2,14,12,12,10)}
+    ${_grid(1090,428,3,2,12,10,10,8)}
+  </g>
+  ${_line(`M720 472V236M708 300h24M706 340h28M704 380h32`,.18,2)}
+  <g fill="none" stroke="currentColor" stroke-width="2.5" opacity=".24">
+    <path d="M0 486q36 -6 72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0"/>
+    <path d="M0 502q36 -6 72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0t72 0"/>
   </g>`,
 
-  "杭州":`<g fill="currentColor">
-    <path d="M330 472 Q560 366 760 384 Q940 400 1080 472 Z" opacity=".2"/>
+  "杭州":()=>`<g fill="currentColor">
+    <path d="M330 472 Q560 366 760 384 Q940 400 1080 472 Z" opacity=".16"/>
     <rect x="690" y="404" width="80" height="34" opacity=".95"/>
     <rect x="700" y="366" width="60" height="34" opacity=".95"/>
     <rect x="708" y="332" width="44" height="30" opacity=".95"/>
@@ -796,16 +872,30 @@ const CITY_SCENES = {
     <rect x="688" y="360" width="84" height="6" opacity=".9"/>
     <rect x="698" y="326" width="64" height="6" opacity=".9"/>
     <rect x="706" y="296" width="48" height="6" opacity=".9"/>
+    <path d="M668 404 q10 -12 18 0 M756 404 q10 -12 18 0" fill="none" stroke="currentColor" stroke-width="4" opacity=".8"/>
+    <path d="M682 366 q9 -11 16 0 M744 366 q9 -11 18 0" fill="none" stroke="currentColor" stroke-width="4" opacity=".8"/>
     <rect x="728" y="252" width="4" height="24"/>
     <circle cx="730" cy="246" r="6"/>
-    <rect x="0" y="466" width="1440" height="54" opacity=".12"/>
-    <path d="M1050 466 Q1150 414 1250 466" stroke="currentColor" stroke-width="9" fill="none" opacity=".45"/>
-    <g opacity=".4">
+    <rect x="0" y="466" width="1440" height="54" opacity=".1"/>
+    <path d="M1050 466 Q1150 414 1250 466" stroke="currentColor" stroke-width="9" fill="none" opacity=".4"/>
+    <g opacity=".36">
       <path d="M300 490 l7 -20 l7 20 z"/><path d="M330 486 l7 -20 l7 20 z"/><path d="M360 492 l7 -20 l7 20 z"/>
     </g>
+  </g>
+  <g class="hole" opacity=".42">
+    ${_grid(700,410,2,1,12,14,32,0)}
+    ${_grid(710,372,2,1,10,12,24,0)}
+    ${_grid(716,338,2,1,8,10,18,0)}
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="3.5" opacity=".4">
+    <path d="M1078 466 v-16 M1100 466 v-16 M1122 466 v-16 M1144 466 v-16 M1166 466 v-16 M1188 466 v-16 M1210 466 v-16 M1232 466 v-16"/>
+    <path d="M1066 462 Q1150 422 1250 462"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="2.5" opacity=".22">
+    <path d="M0 486q40 -5 80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0"/>
   </g>`,
 
-  "上海":`<g fill="currentColor">
+  "上海":()=>`<g fill="currentColor">
     <path d="M1060 472 C1040 400 1050 320 1074 250 L1102 250 C1126 320 1136 400 1116 472 Z" opacity=".85"/>
     <path d="M956 472 L956 262 L1004 240 L1040 262 L1040 472 Z"/>
     <path d="M878 472 L878 302 L898 280 L918 302 L918 472 Z" opacity=".8"/>
@@ -813,13 +903,25 @@ const CITY_SCENES = {
     <circle cx="720" cy="300" r="46"/>
     <circle cx="720" cy="392" r="26"/>
     <rect x="717" y="226" width="6" height="40"/>
-    <rect x="110 472 L110 424 L300 418 L520 424 L720 420 L900 426 L1140 418 L1330 424 L1330 472 Z" opacity=".2"/>
+    <rect x="110 472 L110 424 L300 418 L520 424 L720 420 L900 426 L1140 418 L1330 424 L1330 472 Z" opacity=".18"/>
+    <rect x="1120" y="236" width="6" height="20" opacity=".8"/>
   </g>
-  <g class="hole" opacity=".58"><path d="M982 300 L1000 278 L1016 300 L1016 332 L982 332 Z"/></g>`,
+  <g class="hole" opacity=".5">
+    <path d="M982 300 L1000 278 L1016 300 L1016 332 L982 332 Z"/>
+    ${_grid(690,342,2,1,10,8,26,0)}
+    ${_grid(966,336,5,6,10,12,10,10)}
+    ${_grid(884,322,2,5,10,12,12,10)}
+    ${_grid(1076,286,2,5,10,12,12,10)}
+  </g>
+  ${_line(`M720 254a46 46 0 0 1 0 92a46 46 0 0 1 0 -92M720 366a26 26 0 0 1 0 52a26 26 0 0 1 0 -52`,.28,2)}
+  <g fill="none" stroke="currentColor" stroke-width="2.5" opacity=".22">
+    <path d="M0 484q40 -6 80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0"/>
+    <path d="M0 500q40 -6 80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0"/>
+  </g>`,
 
-  "西安":`<g fill="currentColor">
-    <rect x="0" y="440" width="580" height="32" opacity=".16"/>
-    <rect x="860" y="440" width="580" height="32" opacity=".16"/>
+  "西安":()=>`<g fill="currentColor">
+    <rect x="0" y="440" width="580" height="32" opacity=".14"/>
+    <rect x="860" y="440" width="580" height="32" opacity=".14"/>
     <rect x="612" y="428" width="216" height="44"/>
     <rect x="652" y="384" width="136" height="44"/>
     <rect x="666" y="342" width="108" height="42"/>
@@ -834,19 +936,177 @@ const CITY_SCENES = {
     <rect x="690" y="234" width="60" height="7" opacity=".9"/>
     <rect x="716" y="208" width="8" height="28"/>
     <circle cx="720" cy="204" r="8"/>
-  </g>`,
+    <rect x="0" y="470" width="1440" height="50" opacity=".08"/>
+  </g>
+  <g class="hole" opacity=".4">
+    ${_grid(700,414,1,1,16,20,0,0)}
+    ${_grid(686,352,1,1,12,16,0,0)}
+    ${_grid(694,312,1,1,10,14,0,0)}
+    ${_grid(700,278,1,1,8,12,0,0)}
+    ${_grid(668,396,1,1,10,12,0,0)}${_grid(760,396,1,1,10,12,0,0)}
+  </g>
+  ${_line(_hlines(612,828,440,10,3)+_hlines(640,800,388,10,4)+_hlines(666,774,346,10,4)+`M612 428H828M640 384H800`,.18,2)}`,
 
-  "长沙":`<g fill="currentColor">
-    <rect x="0" y="470" width="1440" height="50" opacity=".12"/>
+  "长沙":()=>`<g fill="currentColor">
+    <rect x="0" y="470" width="1440" height="50" opacity=".1"/>
     <rect x="556" y="248" width="118" height="222" opacity=".92"/>
     <rect x="700" y="288" width="98" height="182" opacity=".78"/>
     <rect x="592" y="228" width="46" height="22" opacity=".66"/>
-    <path d="M880 454 L880 448 L1160 448 L1160 454 Z" opacity=".3"/>
-    <path d="M900 458 Q1020 350 1140 458" stroke="currentColor" stroke-width="8" fill="none" opacity=".55"/>
-    <path d="M232 470 L232 398 L324 398 L324 470 Z" opacity=".24"/>
-    <path d="M1240 470 L1240 416 L1326 416 L1326 470 Z" opacity=".2"/>
+    <rect x="716" y="270" width="66" height="18" opacity=".56"/>
+    <path d="M880 454 L880 448 L1160 448 L1160 454 Z" opacity=".28"/>
+    <path d="M900 458 Q1020 350 1140 458" stroke="currentColor" stroke-width="8" fill="none" opacity=".45"/>
+    <path d="M232 470 L232 398 L324 398 L324 470 Z" opacity=".2"/>
+    <path d="M1240 470 L1240 416 L1326 416 L1326 470 Z" opacity=".16"/>
+  </g>
+  <g class="hole" opacity=".38">
+    ${_grid(566,262,4,10,20,10,4,10)}
+    ${_grid(710,300,3,8,20,10,4,10)}
+  </g>
+  ${_line(`M556 300h118M556 352h118M556 404h118M700 340h98M700 392h98`,.2,2)}
+  <g fill="none" stroke="currentColor" stroke-width="2.5" opacity=".3">
+    <path d="M900 458 L960 400 M1020 404 L1020 448 M960 400 L960 448 M1080 404 L1080 448 M1020 404 L1080 404 M960 400 L1020 404"/>
   </g>`
 };
+
+/* ===== 通用地标：按类型生成，带窗格与线稿细节 ===== */
+function _h(s){let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)}return x>>>0}
+function _rng(seed){let s=seed||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+
+const SCENE_GEN = {
+  skyline:(r)=>{
+    let mass="",win="",line="",x=472;
+    while(x<956){
+      const w=30+r()*34,h=70+r()*146,o=(.18+r()*.42).toFixed(2);
+      mass+=`<rect x="${x.toFixed(0)}" y="${(474-h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" opacity="${o}"/>`;
+      if(r()>.55) mass+=`<rect x="${(x+w/2-2).toFixed(0)}" y="${(474-h-18).toFixed(0)}" width="4" height="18" opacity="${o}"/>`;
+      if(r()>.6) mass+=`<rect x="${(x+6).toFixed(0)}" y="${(474-h-8).toFixed(0)}" width="${(w-12).toFixed(0)}" height="8" opacity="${o}"/>`;
+      win+=_grid(x+6,474-h+12,Math.max(1,Math.floor((w-12)/12)),Math.max(1,Math.floor((h-24)/16)),6,8,6,8);
+      x+=w+6+r()*12;
+    }
+    line=`M470 474H970`;
+    return `<g fill="currentColor">${mass}</g><g class="hole" opacity=".34">${win}</g>${_line(line,.2,2)}<g fill="currentColor"><rect x="470" y="466" width="500" height="10" opacity=".12"/></g>`;
+  },
+  tower:(r)=>{
+    const cx=720,b=474;
+    const sides=[[486,404,34,.2],[528,430,26,.22],[888,414,30,.2],[926,438,26,.24],[960,448,20,.18]];
+    let win=_grid(500,414,2,4,10,10,10,10)+_grid(892,426,2,4,10,10,8,10)+_grid(934,448,1,2,12,10,0,8);
+    return `<g fill="currentColor">
+      ${sides.map(([x,y,w,o])=>`<rect x="${x}" y="${y}" width="${w}" height="${b-y}" opacity="${o}"/>`).join("")}
+      <path d="M${cx-26} ${b} L${cx-26} 320 C${cx-26} 274 ${cx-12} 242 ${cx} 222 C${cx+12} 242 ${cx+26} 274 ${cx+26} 320 L${cx+26} ${b} Z" opacity=".9"/>
+      <rect x="${cx-30}" y="330" width="60" height="8" opacity=".7"/>
+      <rect x="${cx-34}" y="404" width="68" height="8" opacity=".6"/>
+      <rect x="${cx-2}" y="176" width="4" height="48" opacity=".8"/>
+      <circle cx="${cx}" cy="172" r="5" opacity=".8"/>
+      <rect x="470" y="466" width="500" height="10" opacity=".12"/>
+    </g>
+    <g class="hole" opacity=".38">${win}${_grid(cx-14,352,2,4,10,12,10,10)}</g>
+    ${_line(`M${cx-22} 352h44M${cx-22} 380h44M${cx-22} 408h44M${cx-22} 436h44`,.3,2)}`;
+  },
+  pagoda:(r)=>{
+    const cx=720,b=474;
+    let out=`<path d="M${cx-58} ${b} L${cx-40} 244 L${cx+40} 244 L${cx+58} ${b} Z" opacity=".74"/>`;
+    let win="";
+    for(let i=0;i<6;i++){
+      const y=474-i*38, w=138-i*9;
+      out+=`<path d="M${cx-w/2-14} ${y-24} Q${cx} ${y-46} ${cx+w/2+14} ${y-24} L${cx+w/2+8} ${y-18} Q${cx} ${y-32} ${cx-w/2-8} ${y-18} Z" opacity=".92"/>`;
+      win+=_grid(cx-16,y-20,2,1,10,12,12,0);
+    }
+    out+=`<rect x="${cx-2.5}" y="212" width="5" height="34" opacity=".9"/><circle cx="${cx}" cy="208" r="5" opacity=".9"/>`;
+    out+=`<rect x="${cx-44}" y="466" width="88" height="8" opacity=".3"/>`;
+    return `<g fill="currentColor">${out}</g><g class="hole" opacity=".36">${win}</g>`;
+  },
+  gate:(r)=>{
+    let cren="";
+    for(let i=0;i<13;i++) cren+=`<rect x="${528+i*28}" y="312" width="16" height="14" opacity=".7"/>`;
+    let bricks="";
+    for(let i=1;i<7;i++) bricks+=`M530 ${326+i*20}H914`;
+    return `<g fill="currentColor">
+      <rect x="530" y="326" width="384" height="148" opacity=".56"/>
+      ${cren}
+      <rect x="512" y="318" width="420" height="12" opacity=".72"/>
+      <path class="hole" d="M690 474 L690 402 C690 374 704 358 720 358 C736 358 750 374 750 402 L750 474 Z" opacity=".92"/>
+      <path d="M470 466 h500 v12 h-500 z" opacity=".12"/>
+    </g>
+    ${_line(bricks,.16,2)}
+    <g class="hole" opacity=".4">
+      <circle cx="676" cy="386" r="4"/><circle cx="764" cy="386" r="4"/>
+      <circle cx="676" cy="404" r="4"/><circle cx="764" cy="404" r="4"/>
+      ${_grid(556,342,6,1,12,12,22,0)}
+    </g>`;
+  },
+  bridge:(r)=>{
+    return `<g fill="currentColor" stroke="currentColor">
+      <path d="M470 452 Q720 368 970 452" fill="none" stroke-width="7" opacity=".74"/>
+      <rect x="470" y="448" width="500" height="9" opacity=".46" stroke="none"/>
+      <path d="M520 452 v-48 M580 452 v-64 M640 452 v-72 M700 452 v-76 M760 452 v-72 M820 452 v-64 M880 452 v-48" stroke-width="2" opacity=".38" fill="none"/>
+      <rect x="556" y="334" width="10" height="122" opacity=".66" stroke="none"/>
+      <rect x="874" y="334" width="10" height="122" opacity=".66" stroke="none"/>
+      <rect x="470" y="486" width="500" height="7" opacity=".18" stroke="none"/>
+      <rect x="470" y="466" width="500" height="10" opacity=".12" stroke="none"/>
+      <g stroke-width="2.5" fill="none" opacity=".3">
+        <path d="M0 500q40 -6 80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0"/>
+      </g>
+    </g>`;
+  },
+  mountain:(r)=>{
+    let trees="";
+    for(let i=0;i<7;i++){const x=560+i*58;if(r()>.4) trees+=`<path d="M${x} 424 l6 -14 l6 14 z" opacity=".3"/>`}
+    return `<g fill="currentColor">
+      <path d="M470 474 C518 400 558 366 602 368 C650 370 688 416 718 474 Z" opacity=".22"/>
+      <path d="M636 474 C698 378 746 330 800 334 C856 338 896 398 932 474 Z" opacity=".2"/>
+      <path d="M858 474 C898 408 932 374 966 376 C990 378 998 428 998 474 Z" opacity=".28"/>
+      <path d="M470 474h500v10h-500z" opacity=".12"/>
+    </g>
+    <g fill="none" stroke="currentColor" stroke-width="2.5" opacity=".2">
+      <path d="M660 440 C700 400 740 380 790 372"/><path d="M672 456 C710 424 748 406 792 396"/>
+      <path d="M496 440 C530 414 560 398 596 392"/>
+    </g>
+    <g fill="currentColor">${trees}</g>`;
+  },
+  coast:(r)=>{
+    return `<g fill="currentColor">
+      <rect x="470" y="442" width="500" height="8" opacity=".3"/>
+      <path d="M596 442 L608 352 L636 352 L648 442 Z" opacity=".78"/>
+      <rect x="602" y="344" width="40" height="10" opacity=".66"/>
+      <rect x="606" y="368" width="32" height="6" opacity=".4"/>
+      <rect x="606" y="388" width="32" height="6" opacity=".4"/>
+      <path d="M776 442 q34 10 66 0 l-10 -16 h-46 Z" opacity=".66"/>
+      <path d="M812 426 L812 336 L860 420 Z" opacity=".54"/>
+      <rect x="470" y="466" width="500" height="10" opacity=".1"/>
+    </g>
+    <g fill="none" stroke="currentColor" stroke-width="2.5" opacity=".26">
+      <path d="M470 462 q56 -8 112 0 t112 0 t112 0 t112 0"/>
+      <path d="M470 482 q56 -8 112 0 t112 0 t112 0 t112 0"/>
+      <path d="M470 500 q56 -8 112 0 t112 0 t112 0 t112 0"/>
+    </g>
+    <g fill="currentColor"><circle cx="764" cy="436" r="3" opacity=".4"/><rect x="828" y="430" width="30" height="4" opacity=".4"/></g>`;
+  },
+  temple:(r)=>{
+    let win="";
+    for(let i=0;i<5;i++) win+=_grid(610+i*54,424,1,1,14,22,0,0);
+    return `<g fill="currentColor">
+      <rect x="552" y="404" width="336" height="70" opacity=".44"/>
+      <rect x="600" y="374" width="240" height="30" opacity=".56"/>
+      <rect x="664" y="346" width="112" height="28" opacity=".64"/>
+      <path d="M536 404 Q620 376 720 376 Q820 376 904 404" fill="none" stroke="currentColor" stroke-width="5" opacity=".58"/>
+      <path d="M588 374 Q640 352 720 352 Q800 352 852 374" fill="none" stroke="currentColor" stroke-width="5" opacity=".6"/>
+      <path d="M652 346 Q686 326 720 326 Q754 326 788 346" fill="none" stroke="currentColor" stroke-width="5" opacity=".64"/>
+      <path class="hole" d="M700 474 v-36 q20 -18 40 0 v36 z" opacity=".88"/>
+      <rect x="470" y="466" width="500" height="10" opacity=".1"/>
+      <rect x="546" y="470" width="348" height="6" opacity=".2"/>
+    </g>
+    <g class="hole" opacity=".34">${win}</g>`;
+  }
+};
+
+function sceneOf(city){
+  if(CITY_SCENES[city]) return CITY_SCENES[city]();
+  const m = CITY_META[city] || {};
+  const g = SCENE_GEN[m.sc] || SCENE_GEN.skyline;
+  return `<g transform="translate(0 -56) translate(720 474) scale(.86) translate(-720 -474)">${g(_rng(_h(city)))}</g>`;
+}
+
+
 
 const DATA = {
   /* ---------- 自主烹饪 ---------- */
@@ -1348,127 +1608,46 @@ function applyTheme(t){
   if(meta) meta.setAttribute("content", t.ink);
 }
 
-/* ===== 通用地标场景生成器（没有专属插画的城市按类型生成） ===== */
-function _h(s){let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)}return x>>>0}
-function _rng(seed){let s=seed||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
-const SCENE_GEN = {
-  skyline:(r)=>{
-    let out="",x=472;
-    while(x<956){
-      const w=26+r()*32,h=58+r()*142,o=(.16+r()*.48).toFixed(2);
-      out+=`<rect x="${x.toFixed(0)}" y="${(474-h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" opacity="${o}"/>`;
-      if(r()>.58) out+=`<rect x="${(x+w/2-2).toFixed(0)}" y="${(474-h-16).toFixed(0)}" width="4" height="16" opacity="${o}"/>`;
-      x+=w+4+r()*15;
-    }
-    return `<g fill="currentColor">${out}<rect x="470" y="466" width="500" height="10" opacity=".14"/></g>`;
-  },
-  tower:(r)=>{
-    const cx=720,b=474;
-    const side=[[486,404,34,.2],[528,430,26,.24],[888,414,30,.22],[926,438,26,.26],[960,448,20,.2]];
-    return `<g fill="currentColor">
-      ${side.map(([x,y,w,o])=>`<rect x="${x}" y="${y}" width="${w}" height="${b-y}" opacity="${o}"/>`).join("")}
-      <path d="M${cx-26} ${b} L${cx-26} 320 C${cx-26} 274 ${cx-12} 242 ${cx} 222 C${cx+12} 242 ${cx+26} 274 ${cx+26} 320 L${cx+26} ${b} Z" opacity=".9"/>
-      <rect x="${cx-2}" y="176" width="4" height="48" opacity=".8"/>
-      <circle cx="${cx}" cy="172" r="5" opacity=".8"/>
-      <path d="M${cx-22} 352 h44 M${cx-22} 380 h44 M${cx-22} 408 h44 M${cx-22} 436 h44" stroke="currentColor" stroke-width="3" opacity=".4" fill="none"/>
-      <rect x="470" y="466" width="500" height="10" opacity=".14"/>
-    </g>`;
-  },
-  pagoda:(r)=>{
-    const cx=720,b=474;
-    let out=`<path d="M${cx-58} ${b} L${cx-40} 244 L${cx+40} 244 L${cx+58} ${b} Z" opacity=".78"/>`;
-    for(let i=0;i<6;i++){
-      const y=474-i*38, w=138-i*9;
-      out+=`<path d="M${cx-w/2-14} ${y-24} Q${cx} ${y-46} ${cx+w/2+14} ${y-24} L${cx+w/2+8} ${y-18} Q${cx} ${y-32} ${cx-w/2-8} ${y-18} Z" opacity=".92"/>`;
-    }
-    out+=`<rect x="${cx-2.5}" y="212" width="5" height="34" opacity=".9"/><circle cx="${cx}" cy="208" r="5" opacity=".9"/>`;
-    return `<g fill="currentColor">${out}<rect x="470" y="466" width="500" height="10" opacity=".12"/></g>`;
-  },
-  gate:(r)=>{
-    let cren="";
-    for(let i=0;i<13;i++) cren+=`<rect x="${528+i*28}" y="312" width="16" height="14" opacity=".6"/>`;
-    return `<g fill="currentColor">
-      <rect x="530" y="326" width="384" height="148" opacity=".58"/>
-      ${cren}
-      <rect x="512" y="318" width="420" height="12" opacity=".78"/>
-      <path class="hole" d="M690 474 L690 402 C690 374 704 358 720 358 C736 358 750 374 750 402 L750 474 Z" opacity=".95"/>
-      <path d="M470 466 h500 v12 h-500 z" opacity=".14"/>
-    </g>`;
-  },
-  bridge:(r)=>{
-    return `<g fill="currentColor" stroke="currentColor">
-      <path d="M470 452 Q720 368 970 452" fill="none" stroke-width="7" opacity=".78"/>
-      <rect x="470" y="448" width="500" height="9" opacity=".5" stroke="none"/>
-      <path d="M520 452 v-48 M580 452 v-64 M640 452 v-72 M700 452 v-76 M760 452 v-72 M820 452 v-64 M880 452 v-48" stroke-width="2" opacity=".42" fill="none"/>
-      <rect x="556" y="334" width="10" height="122" opacity=".7" stroke="none"/>
-      <rect x="874" y="334" width="10" height="122" opacity=".7" stroke="none"/>
-      <rect x="470" y="486" width="500" height="7" opacity=".2" stroke="none"/>
-      <rect x="470" y="466" width="500" height="10" opacity=".14" stroke="none"/>
-    </g>`;
-  },
-  mountain:(r)=>`<g fill="currentColor">
-      <path d="M470 474 C518 400 558 366 602 368 C650 370 688 416 718 474 Z" opacity=".24"/>
-      <path d="M636 474 C698 378 746 330 800 334 C856 338 896 398 932 474 Z" opacity=".22"/>
-      <path d="M858 474 C898 408 932 374 966 376 C990 378 998 428 998 474 Z" opacity=".3"/>
-      <rect x="470" y="466" width="500" height="10" opacity=".14"/>
-    </g>`,
-
-  coast:(r)=>{
-    return `<g fill="currentColor">
-      <rect x="470" y="442" width="500" height="8" opacity=".34"/>
-      <path d="M470 472 q56 -10 112 0 t112 0 t112 0 t112 0" fill="none" stroke="currentColor" stroke-width="3" opacity=".24"/>
-      <path d="M596 442 L608 352 L636 352 L648 442 Z" opacity=".82"/>
-      <rect x="602" y="344" width="40" height="10" opacity=".7"/>
-      <path d="M776 442 q34 10 66 0 l-10 -16 h-46 Z" opacity=".72"/>
-      <path d="M812 426 L812 336 L860 420 Z" opacity=".6"/>
-      <rect x="470" y="466" width="500" height="10" opacity=".12"/>
-    </g>`;
-  },
-  temple:(r)=>`<g fill="currentColor">
-      <rect x="552" y="404" width="336" height="70" opacity=".46"/>
-      <rect x="600" y="374" width="240" height="30" opacity=".58"/>
-      <rect x="664" y="346" width="112" height="28" opacity=".66"/>
-      <path d="M536 404 Q620 376 720 376 Q820 376 904 404" fill="none" stroke="currentColor" stroke-width="5" opacity=".6"/>
-      <path d="M588 374 Q640 352 720 352 Q800 352 852 374" fill="none" stroke="currentColor" stroke-width="5" opacity=".62"/>
-      <path d="M652 346 Q686 326 720 326 Q754 326 788 346" fill="none" stroke="currentColor" stroke-width="5" opacity=".66"/>
-      <path class="hole" d="M700 474 v-36 q20 -18 40 0 v36 z" opacity=".9"/>
-      <rect x="470" y="466" width="500" height="10" opacity=".12"/>
-    </g>`
-
-};
-function sceneOf(city){
-  if(CITY_SCENES[city]) return CITY_SCENES[city];
-  const m = CITY_META[city] || {};
-  const g = SCENE_GEN[m.sc] || SCENE_GEN.skyline;
-  return `<g transform="translate(0 -56) translate(720 474) scale(.86) translate(-720 -474)">${g(_rng(_h(city)))}</g>`;
-}
-
 /* 天空装饰：日轮、云、飞鸟、地平线 */
 const SKY_DECOR = `
   <g class="sky">
-    <circle cx="1132" cy="206" r="92" opacity=".55"/>
-    <circle cx="1132" cy="206" r="92" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6"/>
-    <circle cx="1132" cy="206" r="122" fill="none" stroke="currentColor" stroke-width="1" opacity=".35"/>
-    <path d="M118 292 q34 -30 74 -16 q14 -26 52 -14 q36 6 34 30 q-40 4 -80 0 q-40 -4 -80 0 z" opacity=".34"/>
-    <path d="M340 200 q26 -24 58 -12 q12 -20 42 -10 q28 6 26 22 q-62 4 -126 0 z" opacity=".24"/>
-    <path d="M880 392 q30 -26 66 -14 q12 -22 46 -12 q32 4 30 26 q-70 4 -142 0 z" opacity=".22"/>
-    <path d="M232 412 q12 -14 24 0 M274 404 q12 -14 24 0" stroke="currentColor" stroke-width="3" fill="none" opacity=".4" stroke-linecap="round"/>
-    <path d="M952 268 q12 -14 24 0 M994 260 q12 -14 24 0" stroke="currentColor" stroke-width="3" fill="none" opacity=".38" stroke-linecap="round"/>
+    <circle cx="1128" cy="204" r="86" opacity=".5"/>
+    <circle cx="1128" cy="204" r="86" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/>
+    <circle cx="1128" cy="204" r="112" fill="none" stroke="currentColor" stroke-width="1" opacity=".3"/>
+    <circle cx="1128" cy="204" r="140" fill="none" stroke="currentColor" stroke-width="1" opacity=".16"/>
+    <g stroke="currentColor" stroke-width="2" opacity=".2">
+      <path d="M1128 52V74M1128 334v22M976 204h-22M1280 204h22M1020 96l16 16M1236 312l16 16M1236 96l-16 16M1020 312l-16 16"/>
+    </g>
+    <path d="M110 292 q34 -30 76 -16 q14 -26 52 -14 q36 6 34 30 q-40 5 -82 1 q-42 -4 -80 -1 z" opacity=".28"/>
+    <path d="M110 292 q34 -30 76 -16 q14 -26 52 -14 q36 6 34 30" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".26"/>
+    <path d="M336 202 q26 -24 58 -12 q12 -20 42 -10 q28 6 26 22 q-62 5 -126 0 z" opacity=".2"/>
+    <path d="M870 396 q30 -26 66 -14 q12 -22 46 -12 q32 4 30 26 q-70 5 -142 0 z" opacity=".18"/>
+    <path d="M226 414 q13 -15 26 0 M268 406 q13 -15 26 0 M310 416 q13 -15 26 0" stroke="currentColor" stroke-width="2.6" fill="none" opacity=".32" stroke-linecap="round"/>
+    <path d="M944 266 q12 -14 24 0 M986 258 q12 -14 24 0" stroke="currentColor" stroke-width="2.6" fill="none" opacity=".3" stroke-linecap="round"/>
   </g>
   <g class="land">
-    <path d="M0 900 L0 828 Q220 764 440 802 Q660 840 880 782 Q1120 720 1440 764 L1440 900 Z" opacity=".22"/>
-    <path d="M0 900 L0 862 Q300 816 560 850 Q820 882 1080 830 Q1260 794 1440 846 L1440 900 Z" opacity=".3"/>
+    <path d="M0 900 L0 828 Q220 764 440 802 Q660 840 880 782 Q1120 720 1440 764 L1440 900 Z" opacity=".2"/>
+    <path d="M0 900 L0 862 Q300 816 560 850 Q820 882 1080 830 Q1260 794 1440 846 L1440 900 Z" opacity=".26"/>
+    <g fill="none" stroke="currentColor" stroke-width="2" opacity=".22">
+      <path d="M0 846 Q220 792 440 826 Q660 858 880 806 Q1120 748 1440 790"/>
+      <path d="M0 872 Q300 832 560 862 Q820 890 1080 844 Q1260 812 1440 862"/>
+      <path d="M120 880 Q220 852 320 872"/>
+      <path d="M1040 866 Q1180 830 1320 858"/>
+    </g>
+    <g fill="currentColor" opacity=".16">
+      <path d="M60 864 l7 -16 l7 16 z"/><path d="M92 868 l6 -13 l6 13 z"/>
+      <path d="M1266 852 l7 -15 l7 15 z"/><path d="M1298 856 l6 -12 l6 12 z"/>
+      <path d="M1340 848 l6 -13 l6 13 z"/>
+    </g>
   </g>`;
-
-let _rsz;
-window.addEventListener("resize",()=>{clearTimeout(_rsz);_rsz=setTimeout(()=>{if(state.mode==="local")renderScene();},160);});
 
 function renderScene(){
   const box = $("#scene");
   if(state.mode!=="local"){ box.classList.remove("on"); box.innerHTML=""; return; }
   const svg = sceneOf(state.city);
   const wide = window.innerWidth >= 1024;
-  const tf = wide ? "translate(470,392)" : "translate(720,872) scale(.6) translate(-720,-474)";
+  const SH={"上海":-200,"杭州":-180,"成都":-120,"广州":-60};
+  const tf = wide ? `translate(${470+(SH[state.city]||0)},392)` : "translate(720,872) scale(.6) translate(-720,-474)";
   box.innerHTML = `<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="currentColor" stroke="none" aria-hidden="true">
     ${SKY_DECOR}
     <g transform="${tf}">${svg}</g>
